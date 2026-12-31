@@ -269,7 +269,7 @@
 	<Heading tag="h4" class="mb-4 text-lg">Dettaglio per contenitore</Heading>
 	<div class="space-y-3">
 		{#each results as r (r.id)}
-			{@const isOpen = openDetailId === r.id}
+			{const isOpen = $derived(openDetailId === r.id)}
 			<div class="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
 				<button
 					type="button"

@@ -755,9 +755,10 @@
 				<!-- Allocation total -->
 				<div class="flex items-center gap-2">
 					<span
-						class="text-sm font-medium"
-						class:text-green-700={allocationValid}
-						class:text-red-600={!allocationValid}
+						class={[
+							'text-sm font-medium',
+							{ 'text-green-700': allocationValid, 'text-red-600': !allocationValid }
+						]}
 					>
 						Totale allocazione: {totalAllocation}%
 					</span>
@@ -858,13 +859,19 @@
 												>{localLabels[rowKey]}</td
 											>
 											{#each activeAssetKeys as colKey}
-												{@const val = fullCorrMatrix[assetKeyMap[rowKey]][assetKeyMap[colKey]]}
+												{const val = $derived(
+													fullCorrMatrix[assetKeyMap[rowKey]][assetKeyMap[colKey]]
+												)}
 												<td
-													class="p-1.5 text-center tabular-nums"
-													class:font-bold={rowKey === colKey}
-													class:text-green-700={val > 0.3 && rowKey !== colKey}
-													class:text-red-600={val < -0.05}
-													class:text-gray-600={val >= -0.05 && val <= 0.3 && rowKey !== colKey}
+													class={[
+														'p-1.5 text-center tabular-nums',
+														{
+															'font-bold': rowKey === colKey,
+															'text-green-700': val > 0.3 && rowKey !== colKey,
+															'text-red-600': val < -0.05,
+															'text-gray-600': val >= -0.05 && val <= 0.3 && rowKey !== colKey
+														}
+													]}
 												>
 													{val.toFixed(3)}
 												</td>

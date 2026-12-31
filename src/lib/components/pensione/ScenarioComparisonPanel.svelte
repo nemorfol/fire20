@@ -148,8 +148,8 @@
 			</TableHead>
 			<TableBody>
 				{#each variants as v (v.id)}
-					{@const delta = deltaVsBase(v)}
-					{@const res = v.result}
+					{const delta = $derived(deltaVsBase(v))}
+					{const res = $derived(v.result)}
 					<TableBodyRow class={v.id === 'base' ? 'bg-blue-50 dark:bg-blue-900/20' : ''}>
 						<TableBodyCell>
 							<div class="font-medium">{v.label}</div>

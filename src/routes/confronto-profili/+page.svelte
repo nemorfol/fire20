@@ -695,7 +695,7 @@
 				</TableHead>
 				<TableBody>
 					{#each rows as row (row.label)}
-						{@const delta = computeDelta(row)}
+						{const delta = $derived(computeDelta(row))}
 						<TableBodyRow>
 							<TableBodyCell class="font-medium">{row.label}</TableBodyCell>
 							<TableBodyCell class="text-right font-mono">
@@ -739,17 +739,21 @@
 				<div class="grid grid-cols-1 gap-4 md:grid-cols-3">
 					{#each keyDifferences as diff (diff.label)}
 						<div
-							class="rounded-lg border p-4"
-							class:border-green-300={diff.color === 'green'}
-							class:bg-green-50={diff.color === 'green'}
-							class:dark:bg-green-900={diff.color === 'green'}
-							class:dark:bg-opacity-20={diff.color === 'green'}
-							class:border-red-300={diff.color === 'red'}
-							class:bg-red-50={diff.color === 'red'}
-							class:dark:bg-red-900={diff.color === 'red'}
-							class:border-gray-200={diff.color === 'gray'}
-							class:bg-gray-50={diff.color === 'gray'}
-							class:dark:bg-gray-800={diff.color === 'gray'}
+							class={[
+								'rounded-lg border p-4',
+								{
+									'border-green-300': diff.color === 'green',
+									'bg-green-50': diff.color === 'green',
+									'dark:bg-green-900': diff.color === 'green',
+									'dark:bg-opacity-20': diff.color === 'green',
+									'border-red-300': diff.color === 'red',
+									'bg-red-50': diff.color === 'red',
+									'dark:bg-red-900': diff.color === 'red',
+									'border-gray-200': diff.color === 'gray',
+									'bg-gray-50': diff.color === 'gray',
+									'dark:bg-gray-800': diff.color === 'gray'
+								}
+							]}
 						>
 							<div class="mb-1 text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400">
 								{diff.label}

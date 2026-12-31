@@ -61,7 +61,7 @@
 
 {#snippet iconRender()}
 	{#if icon}
-		{@const Icon = icon}
+		{const Icon = $derived(icon)}
 		<Icon class="h-6 w-6" />
 	{/if}
 {/snippet}

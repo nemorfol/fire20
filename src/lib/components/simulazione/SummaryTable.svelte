@@ -53,13 +53,14 @@
 		</TableHead>
 		<TableBody>
 			{#each keyYears as year}
-				{@const successRate = getSuccessRateAt(year)}
-				{@const successColor =
+				{const successRate = $derived(getSuccessRateAt(year))}
+				{const successColor = $derived(
 					successRate >= 95
 						? 'text-green-600 dark:text-green-400'
 						: successRate >= 80
 							? 'text-yellow-600 dark:text-yellow-400'
-							: 'text-red-600 dark:text-red-400'}
+							: 'text-red-600 dark:text-red-400'
+				)}
 				<TableBodyRow>
 					<TableBodyCell class="font-medium">Anno {year}</TableBodyCell>
 					<TableBodyCell class="text-right text-xs">

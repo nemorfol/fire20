@@ -271,7 +271,7 @@
 			</TableHead>
 			<TableBody>
 				{#each PARAM_ROWS as row}
-					{@const highlighted = isHighlighted(row.key)}
+					{const highlighted = $derived(isHighlighted(row.key))}
 					<TableBodyRow>
 						<TableBodyCell>{row.label}</TableBodyCell>
 						{#each comparisonData as d}
