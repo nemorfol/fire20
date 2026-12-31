@@ -10,7 +10,7 @@
  */
 
 import type { Spouse } from '$lib/db/index';
-import { calculateNetSalary } from './tax-italy';
+import { calculateNetPension, calculateNetSalary } from './tax-italy';
 import { DEFAULT_2026, type AssumptionSet } from './assumptions';
 
 /** Cash flow annuale generato dal coniuge */
@@ -108,18 +108,14 @@ export function spouseYearlyCashFlow(
 	if (age >= spouse.pensionAge && spouse.pensionMonthly > 0) {
 		// 13 mensilita' indicizzate
 		pensionGross = spouse.pensionMonthly * 13 * inflationFactor;
-		// La pensione e' tassata IRPEF (no INPS, no addizionali ridotte: per
-		// semplicita' applichiamo IRPEF + addizionali piene)
-		const breakdown = calculateNetSalary(
-			pensionGross,
-			'dipendente',
-			regionalRate,
-			municipalRate,
-			assumptions
-		);
-		pensionIrpef = breakdown.totalTax;
-		// La pensione NON paga INPS, quindi il netto e' gross - irpef (no inps)
-		pensionNet = pensionGross - pensionIrpef;
+		// Netto da pensionato: detrazione art. 13 co. 3 TUIR, nessun contributo INPS
+		// ne' "cuneo". Non passa da calculateNetSalary, che applicherebbe le detrazioni
+		// da lavoro dipendente e l'imponibile al netto INPS.
+		pensionNet = calculateNetPension(pensionGross, {
+			...assumptions,
+			surtaxes: { regional: regionalRate, municipal: municipalRate }
+		});
+		pensionIrpef = pensionGross - pensionNet;
 	}
 
 	return {
