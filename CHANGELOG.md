@@ -32,6 +32,13 @@ sua riga nella sezione «Non rilasciato».
 
 ### Corretto
 
+- **Riscatto laurea**: costo agevolato 2026 di 6.206,64 €/anno (era 5.776 € in una pagina e circa
+  6.077 € in un'altra); il montante cresce dell'onere versato e non del 33% dello stipendio; onere
+  deducibile per scaglione invece di uno sconto fisso del 50%. Le stime diventano meno favorevoli.
+- **Ottimizzatore contributi**: il TFR non consuma piu' il plafond deducibile e non genera risparmio
+  IRPEF; risparmio calcolato sull'imponibile al netto dei contributi INPS.
+- **Pensione netta** (Profilo e pagina Pensione): applicata la detrazione per redditi da pensione
+  (art. 13 co. 3 TUIR) e aliquote dalla fonte unica. I netti aumentano per le pensioni sotto 50.000 €.
 - Inflazione Italia 2024: 0,98% (World Bank; ISTAT NIC +1,0%) invece del 2,4% errato.
 - S&P 500, Treasury 10y e oro riallineati per intero a Damodaran (histretSP del 5/1/2026); oro ora
   dalla stessa fonte. Tutte le serie estese al 2025 (cambio EUR/USD dicembre 2025 1,1710, CPI USA
@@ -122,6 +129,7 @@ sua riga nella sezione «Non rilasciato».
   fondo. Le ipotesi sono prudenziali: ritenuta del 15% sull'intera rata, nessun risparmio IRPEF sui
   contributi dedotti, 5 anni di adesione dati per maturati. **Le stime cambiano**: con un fondo
   pensione consistente il FIRE può risultare più tardi di prima.
+
 - **Dashboard, Stress test e Scenari partono dal patrimonio liquido**: prima usavano il patrimonio
   totale, che includeva anche immobili e TFR. Ora sono coerenti con il calcolatore.
 - **Capitale della prestazione al 50%**: il simulatore di erogazione (pagina Fondo pensione)

@@ -3,7 +3,12 @@
  * Replica la logica di calcolo contributivo con proiezioni dettagliate,
  * analisi riscatto laurea, RITA e gap FIRE.
  */
-import { getTransformationCoefficient } from './assumptions.js';
+import {
+	getTransformationCoefficient,
+	RISCATTO_AGEVOLATO_COSTO_ANNUO,
+	RISCATTO_LAUREA_AGEVOLATO_2026
+} from './assumptions.js';
+import { calculateDeductionSaving, calculateNetPension } from './tax-italy';
 import { getPensionRequirements } from './pension-italy';
 import { COMPUTATION_RATES, capitalizeMontante, type ContractType } from './inps-core.js';
 
@@ -58,38 +63,6 @@ export interface INPSSimulatorResult {
 // Aliquote di computo e tasso di rivalutazione del montante sono condivisi con
 // pension-italy.ts tramite inps-core.ts (COMPUTATION_RATES,
 // DEFAULT_MONTANTE_REVALUATION): fonte unica, per evitare copie divergenti (C4).
-
-/**
- * Calcola IRPEF + addizionali su reddito da pensione.
- * Scaglioni 2026.
- */
-function calculateNetFromGross(grossAnnual: number): number {
-	if (grossAnnual <= 0) return 0;
-
-	// Scaglioni IRPEF 2026: 23% fino a 28k, 33% 28-50k (taglio L. Bilancio 2026,
-	// 2o scaglione 35%->33%), 43% oltre 50k. Allineato a pension-fund.ts/assumptions.
-	let tax = 0;
-	if (grossAnnual <= 28000) {
-		tax = grossAnnual * 0.23;
-	} else if (grossAnnual <= 50000) {
-		tax = 28000 * 0.23 + (grossAnnual - 28000) * 0.33;
-	} else {
-		tax = 28000 * 0.23 + 22000 * 0.33 + (grossAnnual - 50000) * 0.43;
-	}
-	// Addizionali regionali/comunali ~2%
-	tax += grossAnnual * 0.02;
-
-	return Math.max(0, grossAnnual - tax);
-}
-
-/**
- * Aliquota marginale IRPEF per il reddito dato.
- */
-function getMarginalTaxRate(grossAnnual: number): number {
-	if (grossAnnual <= 28000) return 0.23;
-	if (grossAnnual <= 50000) return 0.33;
-	return 0.43;
-}
 
 /**
  * Calcola il numero di anni di gap nella carriera.
@@ -165,10 +138,9 @@ function projectMontante(
 
 	// Aggiungi riscatto laurea
 	if (params.riscattoLaurea && params.riscattoLaurea.years > 0) {
-		// Riscatto laurea aggiunge anni al montante come se fossero contributi
-		const avgContribution = params.currentGrossSalary * contributionRate;
-		const additionalMontante = avgContribution * params.riscattoLaurea.years;
-		montante += additionalMontante;
+		// Il montante cresce dell'onere versato, non del 33% dello stipendio: la
+		// retribuzione accreditata e' quella su cui si paga (art. 2 D.Lgs. 184/1997).
+		montante += params.riscattoLaurea.cost;
 		contributionYears += params.riscattoLaurea.years;
 	}
 
@@ -238,7 +210,7 @@ export function simulateINPSPension(params: INPSSimulatorParams): INPSSimulatorR
 		const coefficient = getTransformationCoefficient(age);
 		const grossAnnual = montante * coefficient;
 		const grossMonthly = Math.round((grossAnnual / 13) * 100) / 100;
-		const netAnnual = calculateNetFromGross(grossAnnual);
+		const netAnnual = calculateNetPension(grossAnnual);
 		const netMonthly = Math.round((netAnnual / 13) * 100) / 100;
 		const replacementRate = lastSalary > 0 ? grossAnnual / lastSalary : 0;
 
@@ -263,22 +235,30 @@ export function simulateINPSPension(params: INPSSimulatorParams): INPSSimulatorR
 	let riscattoLaureaROI: RiscattoLaureaROI | undefined;
 	if (params.riscattoLaurea && params.riscattoLaurea.years > 0) {
 		const costTotal = params.riscattoLaurea.cost;
-		// Risparmio fiscale: il costo e deducibile dall'IRPEF
-		const marginalRate = getMarginalTaxRate(params.currentGrossSalary);
-		const taxSaving = Math.round(costTotal * marginalRate);
+		// Risparmio fiscale: onere deducibile dall'IRPEF, pagato in 10 anni
+		const installments = RISCATTO_LAUREA_AGEVOLATO_2026.anniRateazione;
+		const taxSaving = Math.round(
+			calculateDeductionSaving(
+				params.currentGrossSalary,
+				costTotal / installments,
+				params.contractType
+			) * installments
+		);
 
 		// Pensione aggiuntiva: confronto con/senza riscatto
 		const paramsWithout = { ...params, riscattoLaurea: undefined };
 		const withRiscatto = projectMontante(params, oldAge);
 		const withoutRiscatto = projectMontante(paramsWithout, oldAge);
 		const coeffAtOldAge = getTransformationCoefficient(oldAge);
-		const additionalAnnual = (withRiscatto.montante - withoutRiscatto.montante) * coeffAtOldAge;
+		const grossWith = withRiscatto.montante * coeffAtOldAge;
+		const grossWithout = withoutRiscatto.montante * coeffAtOldAge;
+		const additionalAnnual = grossWith - grossWithout;
+		const additionalNet = calculateNetPension(grossWith) - calculateNetPension(grossWithout);
 		const additionalPension = Math.round(additionalAnnual / 13);
 
 		// Break-even: quanti anni di pensione per recuperare il costo netto
 		const netCost = costTotal - taxSaving;
-		const breakEvenYears =
-			additionalPension > 0 ? Math.ceil(netCost / (additionalPension * 13)) : 999;
+		const breakEvenYears = additionalNet > 0 ? Math.ceil(netCost / additionalNet) : 999;
 
 		riscattoLaureaROI = {
 			costTotal,
@@ -316,12 +296,9 @@ export function simulateINPSPension(params: INPSSimulatorParams): INPSSimulatorR
 }
 
 /**
- * Calcola il costo del riscatto laurea (metodo agevolato Art. 2 D.Lgs. 184/1997).
- * Metodo agevolato: aliquota IVS * reddito minimo * anni da riscattare.
+ * Costo del riscatto laurea agevolato (art. 2 c. 5-quater D.Lgs. 184/1997):
+ * minimale artigiani/commercianti x 33% per ogni anno, qualunque sia il contratto.
  */
-export function calculateRiscattoLaureaCost(years: number, contractType: ContractType): number {
-	// Minimale INPS 2026 (approssimato)
-	const INPS_MINIMUM_INCOME = 18415;
-	const rate = COMPUTATION_RATES[contractType] ?? COMPUTATION_RATES.dipendente;
-	return Math.round(INPS_MINIMUM_INCOME * rate * years);
+export function calculateRiscattoLaureaCost(years: number): number {
+	return Math.round(RISCATTO_AGEVOLATO_COSTO_ANNUO * years);
 }

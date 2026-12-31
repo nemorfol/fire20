@@ -330,3 +330,27 @@ export function getTransformationCoefficient(
 	}
 	return last[1];
 }
+
+// ---------------------------------------------------------------------------
+// Riscatto di laurea agevolato
+// ---------------------------------------------------------------------------
+
+/**
+ * Parametri 2026 del riscatto di laurea agevolato (art. 2 c. 5-quater D.Lgs.
+ * 184/1997, introdotto dal D.L. 4/2019). Onere annuo = minimale di reddito della
+ * Gestione artigiani e commercianti x 33%, uguale per tutti e indipendente dallo
+ * stipendio: 18.808 x 33% = 6.206,64 EUR per le domande presentate nel 2026.
+ * Fonte del minimale: circolare INPS n. 14 del 9/2/2026 (via stampa di settore).
+ */
+export const RISCATTO_LAUREA_AGEVOLATO_2026 = {
+	minimaleReddito: 18808,
+	aliquota: 0.33,
+	/** Rate annue equivalenti: l'onere e' dilazionabile in 120 rate mensili. */
+	anniRateazione: 10
+} as const;
+
+/** Onere del riscatto agevolato per ogni anno di studi (EUR, domande 2026). */
+export const RISCATTO_AGEVOLATO_COSTO_ANNUO =
+	Math.round(
+		RISCATTO_LAUREA_AGEVOLATO_2026.minimaleReddito * RISCATTO_LAUREA_AGEVOLATO_2026.aliquota * 100
+	) / 100;

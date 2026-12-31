@@ -5,6 +5,17 @@
  */
 
 import { getTransformationCoefficient } from './pension-italy';
+import {
+	DEFAULT_2026,
+	RISCATTO_AGEVOLATO_COSTO_ANNUO,
+	RISCATTO_LAUREA_AGEVOLATO_2026
+} from './assumptions';
+import {
+	calculateDeductionSaving,
+	calculateExtraDeductibility,
+	calculateNetPension
+} from './tax-italy';
+import { COMPUTATION_RATES } from './inps-core';
 
 // ─── Tipi di prestazione ───────────────────────────────────────────────────────
 
@@ -788,21 +799,26 @@ export function calculateRiscattoLaurea(params: RiscattoLaureaParams): RiscattoL
 		expectedMonthlyPension
 	} = params;
 
-	// Costo standard: reddito annuo * aliquota contributiva * anni
-	// Costo agevolato: ~5.776 EUR/anno (importo 2026)
-	const AGEVOLATO_ANNUAL = 5776;
-	const CONTRIBUTION_RATE = 0.33;
-
-	const annualCost = type === 'agevolato' ? AGEVOLATO_ANNUAL : annualSalary * CONTRIBUTION_RATE;
+	// Costo standard: retribuzione degli ultimi 12 mesi * aliquota * anni
+	// Costo agevolato: minimale artigiani/commercianti * 33% (vedi assumptions.ts)
+	const annualCost =
+		type === 'agevolato'
+			? RISCATTO_AGEVOLATO_COSTO_ANNUO
+			: annualSalary * COMPUTATION_RATES.dipendente;
 	const totalCost = annualCost * yearsToRedeem;
 
-	// Deduzione fiscale 50% (Legge di Bilancio 2024/2026)
-	const taxDeduction = totalCost * 0.5;
+	// L'onere e' DEDUCIBILE dal reddito (art. 10 TUIR), quindi il risparmio segue
+	// lo scaglione. La detrazione del 50% riguardava la "pace contributiva" e non si
+	// applica al riscatto di laurea (circ. INPS 106/2019). Ipotesi: 10 anni di rate.
+	const installments = RISCATTO_LAUREA_AGEVOLATO_2026.anniRateazione;
+	const taxDeduction =
+		calculateDeductionSaving(annualSalary, totalCost / installments) * installments;
 	const netCost = totalCost - taxDeduction;
 
-	// Beneficio: piu' anni di contributi = montante piu' alto
-	// Stima approssimativa dell'incremento pensionistico
-	const additionalContributions = annualSalary * CONTRIBUTION_RATE * yearsToRedeem;
+	// Beneficio: il montante cresce dell'onere versato (con l'agevolato la
+	// retribuzione accreditata e' il minimale, NON lo stipendio). Stima prudente:
+	// non si conta la rivalutazione fino alla pensione.
+	const additionalContributions = totalCost;
 	// Coefficiente di trasformazione interpolato in base all'età di pensionamento
 	const transformationCoeff = getTransformationCoefficient(retirementAge);
 	const additionalAnnualPension = additionalContributions * transformationCoeff;
@@ -812,7 +828,10 @@ export function calculateRiscattoLaurea(params: RiscattoLaureaParams): RiscattoL
 	const earlierRetirementMonths = yearsToRedeem * 12;
 
 	// Break-even: costo netto / incremento annuale netto
-	const netAnnualBenefit = additionalAnnualPension * (1 - 0.12); // Tassazione media pensione ~12%
+	// La pensione aggiuntiva e' tassata sopra quella gia' attesa (aliquota marginale)
+	const basePension = expectedMonthlyPension * 13;
+	const netAnnualBenefit =
+		calculateNetPension(basePension + additionalAnnualPension) - calculateNetPension(basePension);
 	const breakEvenYears = netAnnualBenefit > 0 ? Math.ceil(netCost / netAnnualBenefit) : Infinity;
 
 	const recommended = breakEvenYears <= 15 && breakEvenYears < Infinity;
@@ -820,13 +839,13 @@ export function calculateRiscattoLaurea(params: RiscattoLaureaParams): RiscattoL
 	let explanation = '';
 	if (recommended) {
 		explanation = `Conviene: il costo netto di ${netCost.toLocaleString('it-IT', { maximumFractionDigits: 0 })}€ viene recuperato in circa ${breakEvenYears} anni di pensione. `;
-		explanation += `Ottieni ${Math.round(additionalMonthlyPension)}€/mese in piu' e puoi anticipare la pensione di ${yearsToRedeem} anni.`;
+		explanation += `Ottieni ${Math.round(additionalMonthlyPension)}€/mese in piu' e puoi anticipare la pensione fino a ${yearsToRedeem} anni.`;
 	} else if (breakEvenYears <= 25) {
 		explanation = `Valutazione incerta: il break-even e' a ${breakEvenYears} anni. Puo' convenire se si prevede una vita lunga. `;
-		explanation += `Il riscatto agevolato potrebbe essere piu' vantaggioso.`;
+		explanation += `Il vantaggio principale puo' essere l'anticipo della pensione, che qui non e' monetizzato.`;
 	} else {
 		explanation = `Non conviene in termini puramente economici: servirebbero ${breakEvenYears === Infinity ? 'troppi' : breakEvenYears} anni per recuperare il costo. `;
-		explanation += `Valutare il riscatto agevolato o la convenienza di anticipare la pensione.`;
+		explanation += `Valuta comunque la convenienza di anticipare la pensione.`;
 	}
 
 	return {
@@ -876,6 +895,8 @@ export interface ContributionLevel {
 	taxSaving: number;
 	netCost: number;
 	montanteAt67: number;
+	/** Livello che satura il plafond deducibile insieme al contributo del datore */
+	isOptimal: boolean;
 }
 
 /**
@@ -898,64 +919,27 @@ export function optimizeContributions(
 		expectedReturnRate
 	} = params;
 
-	// Limiti deducibilita'
-	const ORDINARY_LIMIT = 5300;
-	const EXTRA_LIMIT = 2650;
-	const OLD_LIMIT = 5164.57;
-
-	// Calcola extradeducibilita'
-	const yearsInFund = currentYear - fundJoinYear;
-	let extraDeduction = 0;
-
-	if (firstEmploymentYear >= 2007 && yearsInFund > 5) {
-		let totalAllowance = 0;
-		for (let y = fundJoinYear; y < fundJoinYear + 5; y++) {
-			totalAllowance += y < 2026 ? OLD_LIMIT : ORDINARY_LIMIT;
-		}
-		const totalUsed = avgFirst5Contributions * 5;
-		const unusedAllowance = Math.max(0, totalAllowance - totalUsed);
-		const recoveryYearsLeft = Math.max(0, 20 - (yearsInFund - 5));
-		extraDeduction =
-			recoveryYearsLeft > 0 ? Math.min(EXTRA_LIMIT, unusedAllowance / recoveryYearsLeft) : 0;
-	}
-
-	const totalMaxDeduction = ORDINARY_LIMIT + extraDeduction;
+	// Limiti deducibilita' (ordinaria + eventuale extra post-2007)
+	const ordinaryDeduction = DEFAULT_2026.pensionFund.maxDeduction;
+	const { extraDeduction, totalMaxDeduction } = calculateExtraDeductibility(
+		firstEmploymentYear,
+		fundJoinYear,
+		currentYear,
+		avgFirst5Contributions
+	);
 
 	// TFR annuale: stipendio / 13.5
-	const annualTFR = tfrToFund ? annualSalary / 13.5 : 0;
+	const annualTFR = tfrToFund ? annualSalary / DEFAULT_2026.tfr.divisor : 0;
 
-	// Contributo ottimale = max deducibile - contributo datore - TFR
-	const optimalContribution = Math.max(0, totalMaxDeduction - employerContribution - annualTFR);
+	// Contributo ottimale = max deducibile - contributo datore. Il TFR conferito NON
+	// e' deducibile e non consuma il plafond (art. 8 D.Lgs. 252/2005).
+	const optimalContribution = Math.max(0, totalMaxDeduction - employerContribution);
 
-	// Calcolo IRPEF risparmiata
-	function irpefOnAmount(amount: number): number {
-		if (amount <= 0) return 0;
-		const brackets = [
-			{ limit: 28000, rate: 0.23 },
-			{ limit: 50000, rate: 0.33 },
-			{ limit: Infinity, rate: 0.43 }
-		];
-		let remaining = amount;
-		let tax = 0;
-		let prev = 0;
-		for (const b of brackets) {
-			const taxable = Math.min(remaining, b.limit - prev);
-			if (taxable <= 0) break;
-			tax += taxable * b.rate;
-			remaining -= taxable;
-			prev = b.limit;
-		}
-		return tax;
-	}
-
-	// Risparmio IRPEF marginale
-	const taxBefore = irpefOnAmount(annualSalary);
-	const deductibleTotal = Math.min(
-		currentContribution + employerContribution + annualTFR,
-		totalMaxDeduction
+	// Risparmio IRPEF: solo contributi propri + datore, entro il tetto
+	const irpefSaved = calculateDeductionSaving(
+		annualSalary,
+		Math.min(currentContribution + employerContribution, totalMaxDeduction)
 	);
-	const taxAfter = irpefOnAmount(annualSalary - deductibleTotal);
-	const irpefSaved = taxBefore - taxAfter;
 
 	// Proiezione montante alla pensione
 	const yearsToRetirement = Math.max(0, retirementAge - currentAge);
@@ -969,37 +953,48 @@ export function optimizeContributions(
 	const coefficient = getTransformationCoefficient(retirementAge);
 	const projectedMonthlyPension = (projectedMontante * coefficient) / 13;
 
-	// Livelli di contribuzione
+	// Livelli di contribuzione; quello ottimale satura il plafond insieme al datore
+	const optimalRounded = Math.round(optimalContribution);
 	const levels: ContributionLevel[] = [
-		{ label: '1.000 EUR/anno', annualContribution: 1000 },
-		{ label: '2.500 EUR/anno', annualContribution: 2500 },
-		{ label: '5.300 EUR/anno (max ordinario)', annualContribution: 5300 },
+		{ label: '1.000 EUR/anno', annualContribution: 1000, isOptimal: false },
+		{ label: '2.500 EUR/anno', annualContribution: 2500, isOptimal: false },
 		{
-			label: `${Math.round(totalMaxDeduction).toLocaleString('it-IT')} EUR/anno (max totale)`,
-			annualContribution: totalMaxDeduction
+			label: `${ordinaryDeduction.toLocaleString('it-IT')} EUR/anno`,
+			annualContribution: ordinaryDeduction,
+			isOptimal: false
 		}
-	].map((l) => {
-		const totalWithEmployer = l.annualContribution + employerContribution + annualTFR;
-		const deductible = Math.min(totalWithEmployer, totalMaxDeduction);
-		const saving = irpefOnAmount(annualSalary) - irpefOnAmount(annualSalary - deductible);
-		const netCost = l.annualContribution - saving;
+	]
+		.filter((l) => l.annualContribution !== optimalRounded)
+		.concat({
+			label: `${optimalRounded.toLocaleString('it-IT')} EUR/anno (satura il plafond)`,
+			annualContribution: optimalRounded,
+			isOptimal: true
+		})
+		.sort((a, b) => a.annualContribution - b.annualContribution)
+		.map((l) => {
+			const totalWithEmployer = l.annualContribution + employerContribution + annualTFR;
+			const saving = calculateDeductionSaving(
+				annualSalary,
+				Math.min(l.annualContribution + employerContribution, totalMaxDeduction)
+			);
+			const netCost = l.annualContribution - saving;
 
-		// Proiezione montante
-		let mont = 0;
-		for (let y = 0; y < yearsToRetirement; y++) {
-			mont = (mont + totalWithEmployer) * (1 + expectedReturnRate);
-		}
+			// Proiezione montante
+			let mont = 0;
+			for (let y = 0; y < yearsToRetirement; y++) {
+				mont = (mont + totalWithEmployer) * (1 + expectedReturnRate);
+			}
 
-		return {
-			...l,
-			taxSaving: Math.round(saving),
-			netCost: Math.round(netCost),
-			montanteAt67: Math.round(mont)
-		};
-	});
+			return {
+				...l,
+				taxSaving: Math.round(saving),
+				netCost: Math.round(netCost),
+				montanteAt67: Math.round(mont)
+			};
+		});
 
 	return {
-		ordinaryDeduction: ORDINARY_LIMIT,
+		ordinaryDeduction,
 		extraDeduction: Math.round(extraDeduction),
 		totalMaxDeduction: Math.round(totalMaxDeduction),
 		optimalContribution: Math.round(optimalContribution),

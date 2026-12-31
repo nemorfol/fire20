@@ -64,7 +64,7 @@
 					...baseParams,
 					riscattoLaurea: {
 						years: 3,
-						cost: calculateRiscattoLaureaCost(3, baseParams.contractType)
+						cost: calculateRiscattoLaureaCost(3)
 					}
 				},
 				result: null
