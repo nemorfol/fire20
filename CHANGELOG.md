@@ -32,6 +32,9 @@ sua riga nella sezione «Non rilasciato».
 
 ### Corretto
 
+- **Pensione del coniuge**: tassata come pensione (detrazione art. 13 co. 3 TUIR) e non come
+  stipendio. Il netto del coniuge pensionato scende: 1.200 €/mese lordi danno 13.131 € l'anno
+  invece di 13.953 €.
 - **Riscatto laurea**: costo agevolato 2026 di 6.206,64 €/anno (era 5.776 € in una pagina e circa
   6.077 € in un'altra); il montante cresce dell'onere versato e non del 33% dello stipendio; onere
   deducibile per scaglione invece di uno sconto fisso del 50%. Le stime diventano meno favorevoli.
