@@ -153,7 +153,7 @@
 							</h4>
 							<p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
 								Il 60% della manovra 2026 e' stato soppresso (L. 112/2026). 100% capitale se rendita
-								sotto ~267 EUR/mese.
+								sotto ~282 EUR/mese.
 							</p>
 						</div>
 					</div>

@@ -9,7 +9,7 @@
  * rivalutazione e assegno sociale, con il rischio che divergessero nel tempo.
  *
  * NB: i coefficienti di trasformazione restano centralizzati in
- * `assumptions.ts` (`TRANSFORMATION_COEFFICIENTS_2025_2026`, DM 20/11/2024) e
+ * `assumptions.ts` (`getTransformationTable`, per anno di decorrenza) e
  * vengono importati direttamente da la'; qui gestiamo solo montante e aliquote.
  */
 
@@ -43,12 +43,6 @@ export const COMPUTATION_RATES: Record<ContractType, number> = {
 	autonomo: 0.2623,
 	parasubordinato: 0.3372
 };
-
-/**
- * Assegno sociale mensile 2026, usato per il requisito d'importo della
- * pensione anticipata contributiva (>= 3x l'assegno sociale).
- */
-export const SOCIAL_ALLOWANCE_MONTHLY_2026 = 534.41;
 
 /**
  * Capitalizza un importo (contributo o montante) per `years` anni al tasso di

@@ -8,7 +8,8 @@ import { getTransformationCoefficient } from './pension-italy';
 import {
 	DEFAULT_2026,
 	RISCATTO_AGEVOLATO_COSTO_ANNUO,
-	RISCATTO_LAUREA_AGEVOLATO_2026
+	RISCATTO_LAUREA_AGEVOLATO_2026,
+	SOCIAL_ALLOWANCE_MONTHLY
 } from './assumptions';
 import {
 	calculateDeductionSaving,
@@ -257,9 +258,6 @@ function calculateFrazionataTaxRate(yearsInFund: number): number {
 }
 
 // ─── Assegno sociale 2026 ───────────────────────────────────────────────────────
-
-/** Assegno sociale mensile 2026 (stima) */
-const SOCIAL_ALLOWANCE_MONTHLY_2026 = 534.41;
 
 /**
  * Spread tipico trattenuto dalla compagnia assicurativa sulla gestione
@@ -601,7 +599,7 @@ function simulateCapitale(params: PayoutSimulationParams): PayoutSimulationResul
 	const annuityAmount = montante * (1 - capPct);
 	const annualAnnuity = annuityAmount * getConversionFactor(age, gender, reversibile);
 	const monthlyAnnuity = annualAnnuity / 12;
-	const threshold = SOCIAL_ALLOWANCE_MONTHLY_2026 * 0.5;
+	const threshold = SOCIAL_ALLOWANCE_MONTHLY * 0.5;
 
 	let effectiveCapPct = capPct;
 	let fullCapitalAllowed = false;

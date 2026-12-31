@@ -32,6 +32,11 @@ sua riga nella sezione «Non rilasciato».
 
 ### Corretto
 
+- **Coefficienti INPS 2027-2028** (decreto del 16/10/2026): a 67 anni 5,514% invece di 5,608%. La
+  tabella dipende dall'anno di decorrenza; le pensioni stimate calano di circa l'1,2-2%.
+- **Import estratto conto INPS**: usava ancora il 5,723% di un vecchio biennio; ora la fonte unica.
+- **Assegno sociale**: 563,72 €/mese (2027) invece di 534,41 €, che era un importo superato. Cambia la
+  soglia per il 100% in capitale del fondo pensione e quella per la pensione a 64 anni.
 - **Pensione del coniuge**: tassata come pensione (detrazione art. 13 co. 3 TUIR) e non come
   stipendio. Il netto del coniuge pensionato scende: 1.200 €/mese lordi danno 13.131 € l'anno
   invece di 13.953 €.

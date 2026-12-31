@@ -2,11 +2,14 @@
  * Sistema pensionistico italiano (INPS) per la pianificazione FIRE.
  * Implementa il metodo contributivo e i requisiti di accesso alla pensione.
  */
-import { getTransformationCoefficient } from './assumptions.js';
+import {
+	getTransformationCoefficient,
+	getTransformationTable,
+	SOCIAL_ALLOWANCE_MONTHLY
+} from './assumptions.js';
 import {
 	COMPUTATION_RATES,
 	DEFAULT_MONTANTE_REVALUATION,
-	SOCIAL_ALLOWANCE_MONTHLY_2026,
 	capitalizeMontante
 } from './inps-core.js';
 
@@ -155,8 +158,12 @@ export function calculateContributivePension(
 		}
 	});
 
-	// Coefficiente di trasformazione
-	const coefficient = getTransformationCoefficient(retirementAge);
+	// Coefficiente di trasformazione dell'anno di decorrenza
+	const retirementYear = new Date().getFullYear() + Math.floor(retirementAge - currentAge);
+	const coefficient = getTransformationCoefficient(
+		retirementAge,
+		getTransformationTable(retirementYear)
+	);
 
 	// Pensione annuale lorda
 	const annualPension = montante * coefficient;
@@ -245,9 +252,9 @@ export function getPensionRequirements(referenceYear: number = 2026): PensionReq
 			age: 64,
 			minContributionYears: 20,
 			minPensionMultiple: 3,
-			socialAllowanceMonthly: SOCIAL_ALLOWANCE_MONTHLY_2026,
+			socialAllowanceMonthly: SOCIAL_ALLOWANCE_MONTHLY,
 			description:
-				"Pensione anticipata contributiva: 64 anni, 20 anni di contributi, pensione >= 3 volte l'assegno sociale (534,41 €/mese nel 2026)"
+				"Pensione anticipata contributiva: 64 anni, 20 anni di contributi, pensione >= 3 volte l'assegno sociale (563,72 €/mese nel 2027)"
 		}
 	};
 }

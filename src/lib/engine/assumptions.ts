@@ -305,17 +305,60 @@ export const TRANSFORMATION_COEFFICIENTS_2025_2026: ReadonlyArray<[number, numbe
 ];
 
 /**
+ * Coefficienti di trasformazione dal 1/1/2027 (biennio 2027-2028), eta' 57-71.
+ * Fonte: Decreto Direttoriale MLPS-MEF del 16/10/2026 (lavoro.gov.it), tabella
+ * allegata. Tutti i valori verificati col reciproco del divisore pubblicato
+ * (es. 1/18,136 = 5,514% a 67 anni, 1/15,669 = 6,382% a 71).
+ */
+export const TRANSFORMATION_COEFFICIENTS_2027_2028: ReadonlyArray<[number, number]> = [
+	[57, 0.04153],
+	[58, 0.04254],
+	[59, 0.04361],
+	[60, 0.04475],
+	[61, 0.04596],
+	[62, 0.04725],
+	[63, 0.04863],
+	[64, 0.05009],
+	[65, 0.05166],
+	[66, 0.05334],
+	[67, 0.05514],
+	[68, 0.05707],
+	[69, 0.05914],
+	[70, 0.06139],
+	[71, 0.06382]
+];
+
+/**
+ * Tabella dei coefficienti per anno di DECORRENZA della pensione. Oltre il 2028
+ * si usa l'ultima pubblicata: le revisioni biennali future non sono note e
+ * finora hanno quasi sempre ridotto i coefficienti (stima quindi ottimista).
+ */
+export function getTransformationTable(year: number): ReadonlyArray<[number, number]> {
+	return year >= 2027
+		? TRANSFORMATION_COEFFICIENTS_2027_2028
+		: TRANSFORMATION_COEFFICIENTS_2025_2026;
+}
+
+/**
+ * Assegno sociale mensile 2027 (13 mensilita'): 546,24 EUR del 2026 rivalutati
+ * del 3,2% (D.I. 13/11/2026, circolare INPS n. 134 del 30/12/2026, via stampa).
+ * La rivalutazione e' provvisoria, salvo conguaglio a fine anno. Serve per il
+ * requisito d'importo a 64 anni e per il 100% in capitale del fondo pensione.
+ */
+export const SOCIAL_ALLOWANCE_MONTHLY = 563.72;
+
+/**
  * Interpola (lineare) il coefficiente di trasformazione per un'eta'.
  * Sotto i 57 anni usa il valore a 57; sopra i 71 usa quello a 71 (la legge
  * non prevede coefficienti oltre tali estremi).
  *
  * @param age - Eta' di pensionamento
- * @param table - Tabella coefficienti (default: 2025-2026)
- * @returns Coefficiente di trasformazione (frazione, es. 0.05608)
+ * @param table - Tabella coefficienti (default: ultima pubblicata, 2027-2028)
+ * @returns Coefficiente di trasformazione (frazione, es. 0.05514)
  */
 export function getTransformationCoefficient(
 	age: number,
-	table: ReadonlyArray<[number, number]> = TRANSFORMATION_COEFFICIENTS_2025_2026
+	table: ReadonlyArray<[number, number]> = TRANSFORMATION_COEFFICIENTS_2027_2028
 ): number {
 	if (age <= table[0][0]) return table[0][1];
 	const last = table[table.length - 1];

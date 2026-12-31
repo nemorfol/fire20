@@ -102,8 +102,8 @@ describe('calculateContributivePension', () => {
 		// rivaluta ogni anno fino alla decorrenza, anche nel gap senza contributi).
 		// Prima di E1: full 26.631,34 e stop@50 13.782,80 €/anno (il blocco passato
 		// era rivalutato solo fino ad oggi e il montante congelato nel gap).
-		expect(full.annualPension).toBeCloseTo(29121.13, 1);
-		expect(stopAt50.annualPension).toBeCloseTo(16399.81, 1);
+		expect(full.annualPension).toBeCloseTo(28633.01, 1);
+		expect(stopAt50.annualPension).toBeCloseTo(16124.92, 1);
 	});
 
 	it('pensione positiva e crescente con lo stipendio', () => {

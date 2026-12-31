@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { Heading, Breadcrumb, BreadcrumbItem, Card, Alert, Badge } from 'flowbite-svelte';
-	import { DEFAULT_2026, RISCATTO_AGEVOLATO_COSTO_ANNUO } from '$lib/engine/assumptions';
+	import {
+		DEFAULT_2026,
+		getTransformationCoefficient,
+		RISCATTO_AGEVOLATO_COSTO_ANNUO
+	} from '$lib/engine/assumptions';
 	import {
 		SERIES_IT_DEFAULT,
 		SERIES_IT_WORLD,
@@ -69,8 +73,8 @@
 		},
 		{
 			voce: 'Coefficienti di trasformazione',
-			valore: 'biennio 2025-2026 (es. 5,608% a 67 anni)',
-			fonte: 'Decreto Direttoriale Ministero del Lavoro/MEF del 20/11/2024'
+			valore: `biennio 2027-2028 (es. ${(getTransformationCoefficient(67) * 100).toLocaleString('it-IT', { minimumFractionDigits: 3 })}% a 67 anni)`,
+			fonte: 'Decreto Direttoriale Ministero del Lavoro/MEF del 16/10/2026'
 		},
 		{
 			voce: 'Fondo pensione',
