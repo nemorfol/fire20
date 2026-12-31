@@ -73,26 +73,37 @@ Anno fiscale di riferimento del preset: **2026** (`DEFAULT_2026.year`).
 ### Coefficienti di trasformazione (montante → pensione annua)
 
 Fonte unica per tutto il motore (`pension-italy.ts` e `inps-simulator.ts` li importano da qui):
-`TRANSFORMATION_COEFFICIENTS_2025_2026` in `assumptions.ts`.
+`getTransformationTable(anno di decorrenza)` in `assumptions.ts`.
 
-- **Biennio 2025-2026**: Decreto Direttoriale Ministero del Lavoro/MEF del **20 novembre 2024**,
-  in vigore per le decorrenze 1/1/2025 – 31/12/2026.
-- Mappa età intera → coefficiente, dai 57 ai 71 anni. Interpolazione lineare tra le età intere
-  (`getTransformationCoefficient`); sotto i 57 usa il valore a 57, sopra i 71 quello a 71.
+- **Biennio 2027-2028**: Decreto Direttoriale MLPS-MEF del **16 ottobre 2026** (lavoro.gov.it), per
+  decorrenze dal 1/1/2027. Usato anche oltre il 2028, perché le revisioni future non sono note.
+- **Biennio 2025-2026**: Decreto Direttoriale del **20 novembre 2024**, decorrenze fino al 31/12/2026.
+- Interpolazione lineare tra le età intere (`getTransformationCoefficient`); sotto i 57 usa il valore
+  a 57, sopra i 71 quello a 71.
 
-| Età | Coefficiente |     | Età | Coefficiente |
-| --- | ------------ | --- | --- | ------------ |
-| 57  | 4,204%       |     | 65  | 5,250%       |
-| 58  | 4,308%       |     | 66  | 5,423%       |
-| 59  | 4,419%       |     | 67  | **5,608%**   |
-| 60  | 4,536%       |     | 68  | 5,808%       |
-| 61  | 4,661%       |     | 69  | 6,024%       |
-| 62  | 4,795%       |     | 70  | 6,258%       |
-| 63  | 4,936%       |     | 71  | 6,510%       |
-| 64  | 5,088%       |     |     |              |
+| Età | 2025-2026 | 2027-2028 | Divisore 2027-2028 |
+| --- | --------- | --------- | ------------------ |
+| 57  | 4,204%    | 4,153%    | 24,080             |
+| 58  | 4,308%    | 4,254%    | 23,507             |
+| 59  | 4,419%    | 4,361%    | 22,929             |
+| 60  | 4,536%    | 4,475%    | 22,345             |
+| 61  | 4,661%    | 4,596%    | 21,756             |
+| 62  | 4,795%    | 4,725%    | 21,163             |
+| 63  | 4,936%    | 4,863%    | 20,565             |
+| 64  | 5,088%    | 5,009%    | 19,963             |
+| 65  | 5,250%    | 5,166%    | 19,357             |
+| 66  | 5,423%    | 5,334%    | 18,747             |
+| 67  | 5,608%    | 5,514%    | 18,136             |
+| 68  | 5,808%    | 5,707%    | 17,523             |
+| 69  | 6,024%    | 5,914%    | 16,908             |
+| 70  | 6,258%    | 6,139%    | 16,290             |
+| 71  | 6,510%    | 6,382%    | 15,669             |
 
-Verifica col reciproco (divisore di speranza di vita): 1/17,831 = 5,608% a 67 anni;
-1/15,360 = 6,510% a 71 anni.
+Ogni coefficiente 2027-2028 coincide col reciproco del divisore pubblicato (test in
+`assumptions.test.ts`).
+
+**Assegno sociale 2027**: 563,72 €/mese (546,24 € + 3,2%), circolare INPS 134/2026 (da stampa di
+settore; rivalutazione provvisoria) — `SOCIAL_ALLOWANCE_MONTHLY` in `assumptions.ts`.
 
 ---
 

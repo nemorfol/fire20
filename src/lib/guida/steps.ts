@@ -1497,7 +1497,7 @@ Se muori dopo 10 anni con 120.000€ residui → <strong>eredi ricevono 120.000�
 </div>
 
 <h3>5. Capitale (fino al 50%)</h3>
-<p>La quota richiedibile in un'unica soluzione resta il <strong>50%</strong>. La Legge di Bilancio 2026 l'aveva alzata al 60%, ma l'innalzamento è stato soppresso dall'art. 16-ter della L. 112/2026 (conversione del decreto Lavoro 2026). Il restante 50% va in una delle forme di rendita sopra. Se la rendita annua risultante è inferiore al 50% dell'assegno sociale (~267€/mese nel 2026), puoi richiedere il <strong>100% in capitale</strong>.</p>
+<p>La quota richiedibile in un'unica soluzione resta il <strong>50%</strong>. La Legge di Bilancio 2026 l'aveva alzata al 60%, ma l'innalzamento è stato soppresso dall'art. 16-ter della L. 112/2026 (conversione del decreto Lavoro 2026). Il restante 50% va in una delle forme di rendita sopra. Se la rendita annua risultante è inferiore al 50% dell'assegno sociale (~282€/mese nel 2027), puoi richiedere il <strong>100% in capitale</strong>.</p>
 <ul>
 <li><strong>Tassazione</strong>: 15% → 9%</li>
 <li><strong>Strategia FIRE</strong>: ritira il 50% come capitale per coprire i primi anni di FIRE, e lascia il resto come rendita a durata definita o prelievi liberi</li>
@@ -1608,17 +1608,18 @@ Se muori dopo 10 anni con 120.000€ residui → <strong>eredi ricevono 120.000�
 <li>Al momento della pensione, il montante viene convertito in rendita annua usando i <strong>coefficienti di trasformazione</strong></li>
 </ol>
 
-<h3>I Coefficienti di Trasformazione (2025-2026, DM 20/11/2024)</h3>
+<h3>I Coefficienti di Trasformazione (2027-2028, decreto del 16/10/2026)</h3>
 <p>Questi coefficienti determinano quanto ricevi per ogni euro di montante accumulato:</p>
 <ul>
-<li><strong>57 anni</strong>: 4,204% → Per 100.000€ di montante: 4.204€/anno di pensione</li>
-<li><strong>60 anni</strong>: 4,536%</li>
-<li><strong>62 anni</strong>: 4,795%</li>
-<li><strong>65 anni</strong>: 5,250%</li>
-<li><strong>67 anni</strong>: 5,608% → Per 100.000€ di montante: 5.608€/anno</li>
-<li><strong>70 anni</strong>: 6,258%</li>
-<li><strong>71 anni</strong>: 6,510%</li>
+<li><strong>57 anni</strong>: 4,153% → Per 100.000€ di montante: 4.153€/anno di pensione</li>
+<li><strong>60 anni</strong>: 4,475%</li>
+<li><strong>62 anni</strong>: 4,725%</li>
+<li><strong>65 anni</strong>: 5,166%</li>
+<li><strong>67 anni</strong>: 5,514% → Per 100.000€ di montante: 5.514€/anno</li>
+<li><strong>70 anni</strong>: 6,139%</li>
+<li><strong>71 anni</strong>: 6,382%</li>
 </ul>
+<p>Valgono per le pensioni con decorrenza dal 1° gennaio 2027 e sono più bassi del biennio precedente (a 67 anni era 5,608%, −1,7%). L'app sceglie la tabella in base all'anno di decorrenza; oltre il 2028 usa questa, perché le revisioni future non sono note.</p>
 
 <p>Più aspetti, più alto è il coefficiente (ma meno anni di pensione ricevi).</p>
 
@@ -1627,7 +1628,7 @@ Se muori dopo 10 anni con 120.000€ residui → <strong>eredi ricevono 120.000�
 RAL media carriera (35 anni di contributi): 32.000€<br>
 Contributi annui: 32.000€ × 33% = 10.560€<br>
 Montante dopo 35 anni (con rivalutazione media 2% annuo): circa <strong>520.000€</strong><br>
-Pensione lorda a 67 anni: 520.000€ × 5,608% = <strong>29.160€/anno</strong> (~2.240€/mese lordi su 13 mensilità)<br>
+Pensione lorda a 67 anni: 520.000€ × 5,514% = <strong>28.670€/anno</strong> (~2.205€/mese lordi su 13 mensilità)<br>
 Pensione netta (dopo IRPEF): circa <strong>1.700-1.800€/mese</strong><br><br>
 Per una RAL più alta (45.000€ media), la pensione netta sale a circa <strong>2.250-2.300€/mese</strong>.
 </div>
@@ -1635,9 +1636,9 @@ Per una RAL più alta (45.000€ media), la pensione netta sale a circa <strong>
 <h3>Requisiti per la Pensione</h3>
 <p>I requisiti attuali (soggetti a revisione):</p>
 <ul>
-<li><strong>Pensione di vecchiaia</strong>: 67 anni di età + 20 anni di contributi</li>
-<li><strong>Pensione anticipata</strong>: 42 anni e 10 mesi di contributi (uomini) / 41 anni e 10 mesi (donne), indipendentemente dall'età</li>
-<li><strong>Opzione contributiva anticipata</strong>: 64 anni con 20 anni di contributi, se la pensione è almeno 3 volte l'assegno sociale (circa 1.600€/mese)</li>
+<li><strong>Pensione di vecchiaia</strong>: 67 anni e 1 mese di età nel 2027 (67 e 3 mesi dal 2028) + 20 anni di contributi</li>
+<li><strong>Pensione anticipata</strong>: 42 anni e 11 mesi di contributi (uomini) / 41 anni e 11 mesi (donne) nel 2027, 43 e 1 mese / 42 e 1 mese dal 2028, indipendentemente dall'età</li>
+<li><strong>Opzione contributiva anticipata</strong>: 64 anni con 20 anni di contributi, se la pensione è almeno 3 volte l'assegno sociale (circa 1.690€/mese nel 2027)</li>
 </ul>
 
 <h3>L'Impatto della Pensione INPS sul Piano FIRE</h3>

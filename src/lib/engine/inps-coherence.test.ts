@@ -156,7 +156,7 @@ describe('Coerenza pension-italy vs inps-simulator: carriera piena (nessuno stop
 		expectCoherent(r);
 		// Golden E1 (ricalcolato): prima di E1 pension-italy dava 2.617,59 e
 		// inps-simulator 2.599,91 (blocco passato rivalutato solo fino ad oggi).
-		expect(r.pensionItaly).toBeCloseTo(2974.91, 1);
+		expect(r.pensionItaly).toBeCloseTo(2925.04, 1);
 	});
 
 	it('carriera lunga giovane (31 anni, stipendio 30k, crescita 2%)', () => {
@@ -169,7 +169,7 @@ describe('Coerenza pension-italy vs inps-simulator: carriera piena (nessuno stop
 		});
 		expectCoherent(r);
 		// Golden E1: prima 3.215,76 / 3.159,26.
-		expect(r.pensionItaly).toBeCloseTo(3387.82, 1);
+		expect(r.pensionItaly).toBeCloseTo(3331.03, 1);
 	});
 
 	it('reddito alto sopra il massimale (150k): coerenti tra loro', () => {
@@ -186,7 +186,7 @@ describe('Coerenza pension-italy vs inps-simulator: carriera piena (nessuno stop
 		});
 		expectCoherent(r);
 		// Golden E1: prima 10.545,39 / 10.487,87.
-		expect(r.pensionItaly).toBeCloseTo(12130.82, 1);
+		expect(r.pensionItaly).toBeCloseTo(11927.48, 1);
 	});
 });
 
@@ -208,7 +208,7 @@ describe('Coerenza nello scenario stop contributi all eta FIRE (#37) — consoli
 		// Golden E1 (ricalcolato): prima pension-italy 1.686,78 (montante congelato
 		// nel gap) e inps-simulator 2.163,22 (doppia rivalutazione dei contributi
 		// futuri). Il modello corretto sta in mezzo.
-		expect(r.pensionItaly).toBeCloseTo(2108.06, 1);
+		expect(r.pensionItaly).toBeCloseTo(2072.73, 1);
 	});
 
 	it('lo stop riduce comunque la pensione rispetto alla carriera piena', () => {

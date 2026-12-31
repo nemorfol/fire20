@@ -5,6 +5,7 @@
  */
 import {
 	getTransformationCoefficient,
+	getTransformationTable,
 	RISCATTO_AGEVOLATO_COSTO_ANNUO,
 	RISCATTO_LAUREA_AGEVOLATO_2026
 } from './assumptions.js';
@@ -207,7 +208,10 @@ export function simulateINPSPension(params: INPSSimulatorParams): INPSSimulatorR
 		if (age < currentAge) continue; // Non puo andare in pensione nel passato
 
 		const { montante, contributionYears, lastSalary } = projectMontante(params, age);
-		const coefficient = getTransformationCoefficient(age);
+		const coefficient = getTransformationCoefficient(
+			age,
+			getTransformationTable(params.birthYear + age)
+		);
 		const grossAnnual = montante * coefficient;
 		const grossMonthly = Math.round((grossAnnual / 13) * 100) / 100;
 		const netAnnual = calculateNetPension(grossAnnual);
@@ -249,7 +253,10 @@ export function simulateINPSPension(params: INPSSimulatorParams): INPSSimulatorR
 		const paramsWithout = { ...params, riscattoLaurea: undefined };
 		const withRiscatto = projectMontante(params, oldAge);
 		const withoutRiscatto = projectMontante(paramsWithout, oldAge);
-		const coeffAtOldAge = getTransformationCoefficient(oldAge);
+		const coeffAtOldAge = getTransformationCoefficient(
+			oldAge,
+			getTransformationTable(Math.floor(params.birthYear + oldAge))
+		);
 		const grossWith = withRiscatto.montante * coeffAtOldAge;
 		const grossWithout = withoutRiscatto.montante * coeffAtOldAge;
 		const additionalAnnual = grossWith - grossWithout;

@@ -31,7 +31,7 @@
 		result: INPSSimulatorResult | null;
 	};
 
-	// L'engine INPS supporta eta massima 71 (coefficienti di trasformazione 2025-2026)
+	// L'engine INPS supporta eta massima 71 (coefficienti di trasformazione 2027-2028)
 	const MAX_RETIREMENT_AGE = 71;
 
 	let variants = $derived.by((): Variant[] => {
@@ -190,7 +190,7 @@
 	</div>
 
 	<p class="mt-4 text-xs text-gray-500 dark:text-gray-400">
-		Nota: i risultati sono stime basate sui coefficienti di trasformazione 2025-2026 e una
+		Nota: i risultati sono stime basate sui coefficienti di trasformazione 2027-2028 e una
 		rivalutazione del montante pari al PIL nominale medio (1,5%/anno). Variazioni normative possono
 		alterare questi valori.
 	</p>

@@ -21,6 +21,9 @@
 	} from 'flowbite-svelte-icons';
 	import { parseINPSAuto, type INPSExtract } from '$lib/utils/inps-parser';
 	import { formatCurrency } from '$lib/utils/format';
+	import { getTransformationCoefficient } from '$lib/engine/assumptions';
+
+	const COEFFICIENT_67 = getTransformationCoefficient(67);
 
 	let {
 		onApply
@@ -78,9 +81,8 @@
 		if (!extract || !onApply) return;
 
 		// Estimate monthly pension from montante using transformation coefficient
-		// For age 67: coefficient ~5.723% (2024 INPS tables)
-		const TRANSFORMATION_COEFFICIENT = 0.05723;
-		const annualPension = extract.estimatedMontante * TRANSFORMATION_COEFFICIENT;
+		// a 67 anni (fonte unica: assumptions.ts)
+		const annualPension = extract.estimatedMontante * COEFFICIENT_67;
 		const monthlyPension = Math.round(annualPension / 13);
 
 		onApply({
@@ -235,7 +237,10 @@
 			<Alert color="blue">
 				<InfoCircleSolid class="me-2 inline h-4 w-4" />
 				Il montante e rivalutato con un tasso medio dell'1,5% (crescita PIL). La pensione e calcolata
-				con il coefficiente di trasformazione a 67 anni (5,723%). Si tratta di una stima indicativa.
+				con il coefficiente di trasformazione a 67 anni ({(COEFFICIENT_67 * 100).toLocaleString(
+					'it-IT',
+					{ minimumFractionDigits: 3 }
+				)}%). Si tratta di una stima indicativa.
 			</Alert>
 		</div>
 	{/if}
