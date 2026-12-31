@@ -116,7 +116,7 @@ Consolidati del progetto (dettaglio nella sezione 0 di `docs/PIANO-INTERVENTI-20
 3. **`src/lib/engine/assumptions.ts` (`DEFAULT_ASSUMPTIONS`, oggi `DEFAULT_2027`) e' l'unica fonte di aliquote/parametri
    fiscali.** Ogni modifica richiede la fonte normativa citata nel commento. Nota: IRPEF 2026
    con 2ª aliquota al **33% e' CORRETTA** (Legge di Bilancio 2026) — non "correggerla" al 35%.
-4. **Invarianti motore Monte Carlo / FIRE** (fix del 2026-06-08, commit `fa86c13`): prelievo
+4. **Invarianti motore Monte Carlo / FIRE** (fix del 2026-06-08, commit `70505b9`): prelievo
    calcolato sulle **spese reali**; **floor dei rendimenti > -100%**; **bande di percentile** nei
    grafici. Il fondo pensione **non** e' tra i liquidi: e' un asset differito che diventa reddito
    via RITA/prestazione (`src/lib/engine/rita.ts`, #41, superata la scelta del 2026-06-08).

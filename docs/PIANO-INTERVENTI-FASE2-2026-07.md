@@ -1,7 +1,7 @@
 # Piano interventi FIRE Planner — Fase 2 (luglio 2026)
 
 > **Come usare questo documento.** Seguito di `docs/PIANO-INTERVENTI-2026-07.md` (fasi A/B/C
-> eseguite il 2026-07-19, commit da e75b026 a 5af0ee2). Raccoglie: (1) i difetti
+> eseguite il 2026-07-19, commit da c884c03 a 9f5ab48). Raccoglie: (1) i difetti
 > fiscali/previdenziali EMERSI durante l'esecuzione e deliberatamente non corretti perche'
 > richiedono decisioni con fonte normativa; (2) l'intervento B5 rimasto in sospeso (misura);
 > (3) la ex Fase D (investimenti strutturali). E' un mandato di lavoro per agenti Opus,
@@ -15,7 +15,7 @@
 
 Valgono INTEGRALMENTE i vincoli della sezione 0 di `docs/PIANO-INTERVENTI-2026-07.md`
 (client-side only, runes, `assumptions.ts` unica fonte aliquote, invarianti Monte Carlo
-fa86c13, retrocompatibilita' profili IndexedDB, guida sempre aggiornata, italiano,
+70505b9, retrocompatibilita' profili IndexedDB, guida sempre aggiornata, italiano,
 identita' git nemorfol). In aggiunta, per questa fase:
 
 1. **Ogni modifica a un numero fiscale/previdenziale visibile all'utente richiede fonte

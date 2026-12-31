@@ -345,7 +345,7 @@ puntuale dei numeri fiscali.
 
 ### Modificato / Corretto
 
-- **Simulazione Monte Carlo e calcolatore FIRE più realistici** (commit `fa86c13`, invarianti da
+- **Simulazione Monte Carlo e calcolatore FIRE più realistici** (commit `70505b9`, invarianti da
   non rompere): prelievo calcolato sulle spese reali; floor dei rendimenti > −100%; fondo
   pensione conteggiato tra i liquidi (RITA, intenzionale); bande di percentile nei grafici.
 - Correzioni QA segnalate: IRPEF 2026, validazioni input, dark mode, leggibilità grafici e
