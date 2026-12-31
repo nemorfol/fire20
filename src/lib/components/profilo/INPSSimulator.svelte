@@ -71,7 +71,7 @@
 	let stopContributionsAtFire = $state(true);
 
 	// Computed
-	let riscattoCost = $derived(calculateRiscattoLaureaCost(riscattoYears, contractType));
+	let riscattoCost = $derived(calculateRiscattoLaureaCost(riscattoYears));
 
 	let simulatorParams = $derived.by((): INPSSimulatorParams => ({
 		birthYear,

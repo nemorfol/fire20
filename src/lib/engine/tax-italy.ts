@@ -1119,3 +1119,71 @@ export function invertNetSalary(
 	}
 	return Math.round(((lo + hi) / 2) * 100) / 100;
 }
+
+/**
+ * Detrazione IRPEF per redditi da pensione, art. 13 co. 3 e 3-bis TUIR
+ * (importi della L. 234/2021, vigenti nel 2026):
+ *     RC<=8.500         -> 1.955
+ *     8.500<RC<=28.000  -> 700 + 1.255*(28.000-RC)/19.500
+ *     28.000<RC<=50.000 -> 700*(50.000-RC)/22.000
+ *     RC>50.000         -> 0
+ *     +50 se 25.000<RC<=29.000 (co. 3-bis)
+ * Non e' cumulabile con quella da lavoro dipendente; il "cuneo" non spetta.
+ *
+ * @param redditoComplessivo - Reddito complessivo IRPEF annuo
+ */
+export function calculatePensionerRelief(redditoComplessivo: number): number {
+	const rc = Math.max(0, redditoComplessivo);
+	let det = 0;
+	if (rc <= 8500) det = 1955;
+	else if (rc <= 28000) det = 700 + (1255 * (28000 - rc)) / 19500;
+	else if (rc <= 50000) det = (700 * (50000 - rc)) / 22000;
+	if (rc > 25000 && rc <= 29000) det += 50;
+	return Math.round(det * 100) / 100;
+}
+
+/**
+ * Pensione annua netta: lordo - IRPEF netta (con detrazione pensionati) -
+ * addizionali. Sulla pensione non si versano contributi INPS. Le addizionali
+ * non sono dovute se l'IRPEF netta e' zero (art. 50 D.Lgs. 446/1997; art. 1
+ * D.Lgs. 360/1998). Ipotesi: la pensione e' l'unico reddito.
+ *
+ * @param grossAnnual - Pensione lorda annua (13 mensilita')
+ * @param assumptions - Set di aliquote (default 2026)
+ */
+export function calculateNetPension(
+	grossAnnual: number,
+	assumptions: AssumptionSet = DEFAULT_2026
+): number {
+	if (grossAnnual <= 0) return 0;
+	const irpef = Math.max(
+		0,
+		calculateIRPEF(grossAnnual, assumptions).tax - calculatePensionerRelief(grossAnnual)
+	);
+	const surtaxes =
+		irpef > 0 ? grossAnnual * (assumptions.surtaxes.regional + assumptions.surtaxes.municipal) : 0;
+	return Math.round((grossAnnual - irpef - surtaxes) * 100) / 100;
+}
+
+/**
+ * IRPEF risparmiata in un anno grazie a un onere deducibile. Parte dalla RAL,
+ * toglie i contributi INPS del lavoratore e confronta l'IRPEF lorda con e senza
+ * deduzione, quindi gestisce il passaggio di scaglione. Stima prudente: ignora
+ * addizionali e il lieve aumento delle detrazioni da lavoro.
+ *
+ * @param grossSalary - RAL annua
+ * @param deduction - Onere deducibile nell'anno
+ */
+export function calculateDeductionSaving(
+	grossSalary: number,
+	deduction: number,
+	contractType: 'dipendente' | 'autonomo' | 'parasubordinato' = 'dipendente',
+	assumptions: AssumptionSet = DEFAULT_2026
+): number {
+	const taxable = Math.max(
+		0,
+		grossSalary - calculateInpsWorkerContribution(grossSalary, contractType, assumptions)
+	);
+	const reduced = Math.max(0, taxable - Math.max(0, deduction));
+	return calculateIRPEF(taxable, assumptions).tax - calculateIRPEF(reduced, assumptions).tax;
+}

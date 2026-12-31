@@ -216,13 +216,10 @@
 			</TableHead>
 			<TableBody>
 				{#each result.levels as level}
-					{@const isOptimal =
-						level.annualContribution <= result.totalMaxDeduction &&
-						level.annualContribution >= result.totalMaxDeduction - 500}
-					<TableBodyRow class={isOptimal ? 'bg-green-50 dark:bg-green-900/20' : ''}>
+					<TableBodyRow class={level.isOptimal ? 'bg-green-50 dark:bg-green-900/20' : ''}>
 						<TableBodyCell>
 							{level.label}
-							{#if isOptimal}
+							{#if level.isOptimal}
 								<Badge color="green" class="ms-2">Ottimale</Badge>
 							{/if}
 						</TableBodyCell>
@@ -244,8 +241,8 @@
 			<strong
 				>Contributo ottimale consigliato: {formatCurrency(result.optimalContribution)}/anno</strong
 			>
-			(al netto di contributo datore e TFR). Questo massimizza la deduzione fiscale senza superare il
-			tetto.
+			(al netto del contributo del datore). Questo massimizza la deduzione fiscale senza superare il tetto.
+			Il TFR conferito non e' deducibile e non consuma il plafond.
 		</Alert>
 	</div>
 

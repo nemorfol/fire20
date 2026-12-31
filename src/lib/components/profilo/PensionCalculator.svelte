@@ -9,6 +9,7 @@
 		calculatePensionGap,
 		type ContributivePensionResult
 	} from '$lib/engine/pension-italy';
+	import { calculateNetPension } from '$lib/engine/tax-italy';
 	import { formatCurrency, formatPercent } from '$lib/utils/format';
 	import { t } from '$lib/i18n/store.svelte';
 
@@ -78,23 +79,10 @@
 		};
 	});
 
-	// Net pension estimate (rough: apply IRPEF-like brackets)
-	let netMonthlyPension = $derived.by(() => {
-		const grossAnnual = adjustedResult.annualPension;
-		// Scaglioni IRPEF 2026: 23% <=28k, 33% 28-50k (taglio L. Bilancio 2026), 43% >50k
-		let tax = 0;
-		if (grossAnnual <= 28000) {
-			tax = grossAnnual * 0.23;
-		} else if (grossAnnual <= 50000) {
-			tax = 28000 * 0.23 + (grossAnnual - 28000) * 0.33;
-		} else {
-			tax = 28000 * 0.23 + 22000 * 0.33 + (grossAnnual - 50000) * 0.43;
-		}
-		// Regional/municipal addizionali ~2%
-		tax += grossAnnual * 0.02;
-		const netAnnual = grossAnnual - tax;
-		return Math.round((netAnnual / 13) * 100) / 100;
-	});
+	// Netto stimato: IRPEF con detrazione pensionati + addizionali (tax-italy.ts)
+	let netMonthlyPension = $derived(
+		Math.round((calculateNetPension(adjustedResult.annualPension) / 13) * 100) / 100
+	);
 
 	let earlyRetirementAge = $derived(estimatePensionAge(birthYear, contributionStartAge, gender));
 	let oldAgeRetirementAge = $derived(67);

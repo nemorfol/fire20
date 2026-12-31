@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Heading, Breadcrumb, BreadcrumbItem, Card, Alert, Badge } from 'flowbite-svelte';
-	import { DEFAULT_2026 } from '$lib/engine/assumptions';
+	import { DEFAULT_2026, RISCATTO_AGEVOLATO_COSTO_ANNUO } from '$lib/engine/assumptions';
 	import {
 		SERIES_IT_DEFAULT,
 		SERIES_IT_WORLD,
@@ -31,6 +31,16 @@
 			valore: 'art.13 TUIR (1.955 fino a 15k, decrescente) + cuneo 2026',
 			fonte:
 				'Art.13 co.1 TUIR; riduzione cuneo fiscale resa strutturale (Legge di Bilancio 2025/2026)'
+		},
+		{
+			voce: 'Detrazione redditi da pensione',
+			valore: '1.955 fino a 8.500, decrescente fino a zero a 50.000',
+			fonte: 'Art.13 co.3 e 3-bis TUIR (L. 234/2021)'
+		},
+		{
+			voce: 'Riscatto laurea agevolato (domande 2026)',
+			valore: `${eur(RISCATTO_AGEVOLATO_COSTO_ANNUO)} per anno di studi, deducibile`,
+			fonte: 'Art.2 c.5-quater D.Lgs. 184/1997; minimale artigiani/commercianti 18.808€ × 33%'
 		},
 		{
 			voce: 'Capital gain',
@@ -85,7 +95,8 @@
 		},
 		{
 			voce: 'Titoli di Stato italiani (BTP ~10 anni)',
-			valore: '1970-2020 rendimento totale MISURATO (JST bond_tr, Italia; anni \'80 titoli a 3-5 anni) · 2021 stima da yield e duration · 2022-2025 proxy ETF BTP 10Y + TER',
+			valore:
+				"1970-2020 rendimento totale MISURATO (JST bond_tr, Italia; anni '80 titoli a 3-5 anni) · 2021 stima da yield e duration · 2022-2025 proxy ETF BTP 10Y + TER",
 			fonte:
 				'Jordà-Schularick-Taylor Macrohistory Database R6 (CC BY-NC-SA 4.0); Jordà et al. (2019), QJE 134(3); justETF (LU1598691217)'
 		},
@@ -98,7 +109,8 @@
 		{
 			voce: 'Serie storiche Monte Carlo (preset IT ex-USA)',
 			valore: `tutto in lire/EUR: MSCI World ex-USA (net) e oro convertiti da USD coi cambi storici, BTP ~10 anni, inflazione ISTAT · finestra azioni+BTP ${winIT}`,
-			fonte: 'MSCI (total return net USD; 2024-2025 factsheet 30/10/2026); inflazione World Bank FP.CPI.TOTL.ZG / ISTAT NIC (2024 +1,0%, 2025 +1,5%); oro: Damodaran'
+			fonte:
+				'MSCI (total return net USD; 2024-2025 factsheet 30/10/2026); inflazione World Bank FP.CPI.TOTL.ZG / ISTAT NIC (2024 +1,0%, 2025 +1,5%); oro: Damodaran'
 		},
 		{
 			voce: 'Cambi storici (conversione USD → EUR)',

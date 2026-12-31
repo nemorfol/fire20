@@ -1438,6 +1438,17 @@ Versato: 3.000€ × 5 = 15.000€<br>
 Dal 2025 in poi, per i successivi 20 anni, Mario può dedurre fino a <strong>5.300€ + 548€ = 5.848€/anno</strong> (il plafond residuo spalmato su 20 anni), con un massimo extra di 2.650€/anno.<br>
 </div>
 
+<h3>Ottimizzatore Contributi: quanto versare</h3>
+<p>Il tab <strong>Ottimizzatore Contributi</strong> della pagina Fondo Pensione calcola il versamento che sfrutta tutta la deduzione disponibile:</p>
+<ul>
+<li>Nel tetto deducibile rientrano i <strong>tuoi versamenti</strong> e il <strong>contributo del datore di lavoro</strong></li>
+<li>Il <strong>TFR conferito non rientra nel tetto</strong> e non è deducibile: fa crescere il montante, ma non riduce l'IRPEF di oggi</li>
+<li>Il risparmio è calcolato sull'imponibile, cioè sulla RAL al netto dei contributi INPS</li>
+</ul>
+<div class="example">
+<strong>Esempio:</strong> con un contributo del datore di 1.000€ e nessuna extradeducibilità, il versamento che satura il tetto è 5.300€ − 1.000€ = <strong>4.300€/anno</strong>, anche se conferisci il TFR.
+</div>
+
 <h3>Riforma 2026: Le 5 Modalità di Erogazione</h3>
 <p>La <strong>Legge di Bilancio 2026</strong> (in vigore dal 1° luglio 2026) ha rivoluzionato le opzioni di erogazione del fondo pensione. Prima esistevano solo rendita vitalizia e capitale (max 50%). Ora le opzioni sono 5:</p>
 
@@ -1618,7 +1629,7 @@ Contributi annui: 32.000€ × 33% = 10.560€<br>
 Montante dopo 35 anni (con rivalutazione media 2% annuo): circa <strong>520.000€</strong><br>
 Pensione lorda a 67 anni: 520.000€ × 5,608% = <strong>29.160€/anno</strong> (~2.240€/mese lordi su 13 mensilità)<br>
 Pensione netta (dopo IRPEF): circa <strong>1.700-1.800€/mese</strong><br><br>
-Per una RAL più alta (45.000€ media), la pensione netta sale a circa <strong>2.300-2.500€/mese</strong>.
+Per una RAL più alta (45.000€ media), la pensione netta sale a circa <strong>2.250-2.300€/mese</strong>.
 </div>
 
 <h3>Requisiti per la Pensione</h3>
@@ -1665,6 +1676,16 @@ La pensione INPS "vale" circa 120.000-150.000€ di patrimonio in meno da accumu
 <div class="warning">
 <strong>Attenzione:</strong> I coefficienti di trasformazione vengono rivisti periodicamente e tendono a scendere (per adeguarsi all'aumento dell'aspettativa di vita). Non contare sulla pensione INPS attuale: potrebbe essere il 10-15% inferiore quando la raggiungerai tra 20-30 anni. Pianifica con un margine conservativo.
 </div>
+
+<h3>Riscatto della laurea</h3>
+<p>Il tab <strong>Riscatto Laurea</strong> della pagina Fondo Pensione confronta le due forme di riscatto:</p>
+<ul>
+<li><strong>Agevolato</strong>: costo fisso di <strong>6.206,64€ per anno di studi</strong> (domande 2026), uguale per tutti. Vale per i periodi nel sistema contributivo</li>
+<li><strong>Ordinario</strong>: 33% della retribuzione degli ultimi 12 mesi per ogni anno riscattato</li>
+<li><strong>Fisco</strong>: il costo è <strong>deducibile</strong> dal reddito, quindi recuperi il 23%, 33% o 43% secondo il tuo scaglione (la detrazione del 50% riguardava la "pace contributiva", non la laurea)</li>
+<li><strong>Beneficio</strong>: il montante cresce di quanto versi. L'agevolato costa meno, ma aumenta meno la pensione: il suo punto di forza sono gli <strong>anni di contributi</strong>, che possono anticipare l'uscita</li>
+</ul>
+<p>La <strong>pensione netta</strong> mostrata dall'app considera scaglioni IRPEF, addizionali e <strong>detrazione per redditi da pensione</strong> (fino a 1.955€, decrescente fino a zero a 50.000€), ipotizzando che la pensione sia l'unico reddito.</p>
 
 <h3>La pagina dedicata /pensione</h3>
 <p>Oltre al simulatore inline nel profilo, c'e' una sezione dedicata <strong>Pensione INPS</strong> (voce navbar) che visualizza in tre blocchi:</p>
