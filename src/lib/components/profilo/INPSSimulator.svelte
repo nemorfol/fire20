@@ -1,4 +1,6 @@
 <script lang="ts">
+	import PensionAccessNote from '$lib/components/pensione/PensionAccessNote.svelte';
+	import { PENSION_CHANNEL_LABELS } from '$lib/engine/pension-italy';
 	import {
 		Card,
 		Heading,
@@ -422,6 +424,7 @@
 	<!-- Results -->
 	{#if result}
 		<!-- Key metrics -->
+		<div class="mb-4"><PensionAccessNote access={result.access} /></div>
 		<div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 			<Card
 				class="max-w-none border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 dark:border-blue-800 dark:from-blue-950/30 dark:to-indigo-950/30"
@@ -430,7 +433,11 @@
 				<p class="text-2xl font-bold text-blue-700 dark:text-blue-300">
 					{result.earliestRetirementAge} anni
 				</p>
-				<p class="text-xs text-gray-400">Anno {birthYear + result.earliestRetirementAge}</p>
+				<p class="text-xs text-gray-400">
+					Anno {birthYear + result.earliestRetirementAge} · {PENSION_CHANNEL_LABELS[
+						result.access.channel
+					]}
+				</p>
 			</Card>
 
 			<Card

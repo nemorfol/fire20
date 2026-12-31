@@ -1680,6 +1680,19 @@ La pensione INPS "vale" circa 120.000-150.000€ di patrimonio in meno da accumu
 <strong>Attenzione:</strong> I coefficienti di trasformazione vengono rivisti periodicamente e tendono a scendere (per adeguarsi all'aumento dell'aspettativa di vita). Non contare sulla pensione INPS attuale: potrebbe essere il 10-15% inferiore quando la raggiungerai tra 20-30 anni. Pianifica con un margine conservativo.
 </div>
 
+<h3>Quando si può davvero andare in pensione</h3>
+<p>Per ogni età l'app verifica <strong>tutti</strong> i requisiti: età, anni di contributi maturati e importo minimo. Se hai iniziato a versare dal 1996 in poi (contributivo puro):</p>
+<ul>
+<li><strong>Anticipata a 64 anni</strong> (più l'adeguamento): 20 anni di contributi e pensione di almeno <strong>3 volte l'assegno sociale</strong>, 3,2 volte dal 2030</li>
+<li><strong>Vecchiaia a 67 anni</strong> (più l'adeguamento): 20 anni di contributi e pensione di almeno <strong>1 volta l'assegno sociale</strong></li>
+<li><strong>Vecchiaia contributiva a 71 anni</strong> (più l'adeguamento): bastano 5 anni di contributi, senza importo minimo</li>
+</ul>
+<div class="warning">
+<strong>Attenzione se punti al FIRE:</strong> quando smetti di lavorare gli anni di contributi si fermano. Con meno di 20 anni versati la pensione slitta a 71 anni e oltre; con 20 anni ma un importo basso, i 64 anni non sono raggiungibili. In questi casi compare un avviso giallo con l'importo stimato e la soglia. Il ponte che il portafoglio deve coprire si allunga: tienine conto nell'età di pensione del profilo.
+</div>
+<p>Le soglie future sono proiettate con l'inflazione. Non sono considerate la soglia ridotta per le madri, le finestre di tre mesi e il tetto all'importo prima dei 67 anni.</p>
+<p><strong>Redditi alti:</strong> per chi si è iscritto dal 1996 i contributi si versano solo fino al <strong>massimale</strong> (126.209€ nel 2027, indicizzato all'inflazione). Lo stipendio oltre quella cifra non aumenta la pensione.</p>
+
 <h3>Riscatto della laurea</h3>
 <p>Il tab <strong>Riscatto Laurea</strong> della pagina Fondo Pensione confronta le due forme di riscatto:</p>
 <ul>

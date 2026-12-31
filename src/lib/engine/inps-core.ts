@@ -13,6 +13,8 @@
  * vengono importati direttamente da la'; qui gestiamo solo montante e aliquote.
  */
 
+import { DEFAULT_ASSUMPTIONS } from './assumptions.js';
+
 /**
  * Tasso medio annuo di rivalutazione (capitalizzazione) del montante
  * contributivo. Nel metodo contributivo il montante e' rivalutato ogni anno
@@ -43,6 +45,41 @@ export const COMPUTATION_RATES: Record<ContractType, number> = {
 	autonomo: 0.2623,
 	parasubordinato: 0.3372
 };
+
+/**
+ * Inflazione attesa con cui si proiettano gli importi di legge indicizzati ai
+ * prezzi (massimale contributivo, assegno sociale), se il chiamante non la passa.
+ */
+export const DEFAULT_THRESHOLD_INFLATION = 0.02;
+
+/** Primo anno di iscrizione da cui si e' interamente nel sistema contributivo. */
+export const FULL_CONTRIBUTIVE_FROM = 1996;
+
+/** Proietta all'anno dato un importo di legge fissato per l'anno del preset. */
+export function indexToYear(
+	amount: number,
+	year: number,
+	inflation: number = DEFAULT_THRESHOLD_INFLATION
+): number {
+	return amount * Math.pow(1 + inflation, year - DEFAULT_ASSUMPTIONS.year);
+}
+
+/**
+ * Retribuzione su cui si accreditano i contributi (intervento E4). Per chi si e'
+ * iscritto dal 1996 c'e' il massimale (art. 2 c. 18 L. 335/1995): sulla parte
+ * eccedente non si versa e quindi il montante non cresce. Il massimale e'
+ * rivalutato ogni anno sull'indice ISTAT dei prezzi: lo si indicizza
+ * all'inflazione attesa, anche all'indietro per gli anni ricostruiti.
+ */
+export function contributionBase(
+	salary: number,
+	year: number,
+	firstContributionYear: number,
+	inflation: number = DEFAULT_THRESHOLD_INFLATION
+): number {
+	if (firstContributionYear < FULL_CONTRIBUTIVE_FROM) return salary;
+	return Math.min(salary, indexToYear(DEFAULT_ASSUMPTIONS.inps.massimale, year, inflation));
+}
 
 /**
  * Capitalizza un importo (contributo o montante) per `years` anni al tasso di

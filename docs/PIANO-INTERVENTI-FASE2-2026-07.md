@@ -98,7 +98,7 @@ codice. Cambiano numeri visibili all'utente: applicare i vincoli 1-3 qui sopra.
 - **Accettazione:** zero scaglioni hardcoded fuori da `tax-italy.ts`/`assumptions.ts`;
   test aggiornati se i netti cambiano (con delta spiegato nel commit).
 
-### E4. Massimale contributivo L.335/1995 non applicato
+### E4. Massimale contributivo L.335/1995 non applicato **[FATTO 2026-12-31]**
 - **File:** `src/lib/engine/inps-core.ts` + entrambi i percorsi.
 - **Problema:** il massimale (122.295 € nel 2026, gia' presente in `assumptions.ts`) non e'
   applicato: per redditi alti i contributi vengono accreditati anche sulla parte eccedente,
