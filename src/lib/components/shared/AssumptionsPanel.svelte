@@ -2,7 +2,7 @@
 	/**
 	 * Pannello "Ipotesi attive": mostra all'utente tutte le aliquote/parametri
 	 * normativi/fiscali correntemente applicati al calcolo. Permette di
-	 * scegliere tra preset (DEFAULT_2026, PRE_RIFORMA_2023, IPOTESI_FLAT_2027)
+	 * scegliere tra preset (DEFAULT_2027, DEFAULT_2026, PRE_RIFORMA_2023, IPOTESI_FLAT_2027)
 	 * o passare in modalita' "custom" e modificarli.
 	 *
 	 * Filosofia: trasparenza > potenza. Ogni numero del calcolatore deve
@@ -10,7 +10,7 @@
 	 */
 	import {
 		PRESET_ASSUMPTIONS,
-		DEFAULT_2026,
+		DEFAULT_ASSUMPTIONS,
 		customizeAssumptions,
 		getPreset,
 		type AssumptionSet
@@ -20,7 +20,7 @@
 	import { ADDIZIONALI_REGIONALI } from '$lib/data/addizionali-regionali';
 
 	let {
-		assumptions = $bindable(DEFAULT_2026)
+		assumptions = $bindable(DEFAULT_ASSUMPTIONS)
 	}: {
 		assumptions: AssumptionSet;
 	} = $props();
@@ -158,6 +158,16 @@
 						</div>
 					{/each}
 				</div>
+				{#each Object.entries(assumptions.irpefYearOverrides ?? {}) as [anno, scaglioni] (anno)}
+					<p class="mt-2 text-xs text-gray-600 dark:text-gray-400">
+						Solo per il {anno}: {scaglioni
+							.map(
+								(b) =>
+									`${fmtPercent(b.rate)} ${b.to === Number.POSITIVE_INFINITY ? 'oltre' : `fino a ${fmtEuro(b.to)}`}`
+							)
+							.join(' · ')}. Negli altri anni valgono gli scaglioni qui sopra.
+					</p>
+				{/each}
 			</section>
 
 			<!-- Capital -->

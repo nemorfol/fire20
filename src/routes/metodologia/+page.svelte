@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Heading, Breadcrumb, BreadcrumbItem, Card, Alert, Badge } from 'flowbite-svelte';
 	import {
-		DEFAULT_2026,
+		DEFAULT_ASSUMPTIONS,
 		getTransformationCoefficient,
 		RISCATTO_AGEVOLATO_COSTO_ANNUO
 	} from '$lib/engine/assumptions';
@@ -14,7 +14,7 @@
 	} from '$lib/data/default-series';
 	import { ITL_PER_EUR } from '$lib/data/fx';
 
-	const a = DEFAULT_2026;
+	const a = DEFAULT_ASSUMPTIONS;
 	const pct = (x: number) => (x * 100).toLocaleString('it-IT', { maximumFractionDigits: 2 }) + '%';
 	const eur = (x: number) => x.toLocaleString('it-IT') + ' €';
 	const win = (ys: number[]) => `${ys[0]}-${ys[ys.length - 1]}`;
@@ -23,16 +23,18 @@
 	const winUS = win(alignHistory(SERIES_US_CLASSIC, ['stocks', 'bonds']).years);
 
 	// Ogni voce: valore usato dal motore + fonte normativa. I valori sono letti
-	// da DEFAULT_2026 cosi' restano allineati al motore.
+	// da DEFAULT_ASSUMPTIONS cosi' restano allineati al motore.
 	const voci: { voce: string; valore: string; fonte: string }[] = [
 		{
-			voce: 'IRPEF 2026 (scaglioni)',
-			valore: '23% fino a 28.000 · 33% da 28.000 a 50.000 · 43% oltre',
-			fonte: 'Legge di Bilancio 2026 (riduzione della 2ª aliquota dal 35% al 33%)'
+			voce: 'IRPEF (scaglioni)',
+			valore:
+				'23% fino a 28.000 · 33% da 28.000 a 50.000 · 43% oltre. Solo nel 2027 il 33% arriva a 55.000',
+			fonte:
+				'Art.11 TUIR; Legge di Bilancio 2026 (2ª aliquota al 33%); L. 242/2026 art.1 c.29 (soglia 55.000 per il solo 2027)'
 		},
 		{
 			voce: 'Detrazioni lavoro dipendente',
-			valore: 'art.13 TUIR (1.955 fino a 15k, decrescente) + cuneo 2026',
+			valore: 'art.13 TUIR (1.955 fino a 15k, decrescente) + cuneo (invariati nel 2027)',
 			fonte:
 				'Art.13 co.1 TUIR; riduzione cuneo fiscale resa strutturale (Legge di Bilancio 2025/2026)'
 		},
@@ -67,9 +69,9 @@
 			fonte: 'L.335/1995 (massimale post-1995); addizionale 1% L.438/1992'
 		},
 		{
-			voce: 'Massimale contributivo 2026',
+			voce: 'Massimale contributivo 2027',
 			valore: eur(a.inps.massimale),
-			fonte: 'INPS, circolare n.6 del 30/01/2026 (rivalutazione ISTAT)'
+			fonte: 'INPS, circolare n.134 del 30/12/2026 (valore provvisorio)'
 		},
 		{
 			voce: 'Coefficienti di trasformazione',
@@ -151,9 +153,9 @@
 </p>
 
 <Alert color="blue" class="mb-6">
-	<span class="font-medium">Aggiornato a giugno 2026.</span> I valori sono allineati al motore di
-	calcolo (preset «Normativa 2026»). Le aliquote possono cambiare: verifica sempre presso le fonti
-	ufficiali. Strumento educativo, <strong>non è consulenza finanziaria</strong>.
+	<span class="font-medium">Aggiornato al 31 dicembre 2026.</span> I valori sono allineati al motore
+	di calcolo (preset «Normativa 2027»). Le aliquote possono cambiare: verifica sempre presso le
+	fonti ufficiali. Strumento educativo, <strong>non è consulenza finanziaria</strong>.
 </Alert>
 
 <Card class="max-w-none">
@@ -181,5 +183,5 @@
 
 <p class="mt-6 text-sm text-gray-500 dark:text-gray-400">
 	Puoi personalizzare le ipotesi (aliquote, SWR, rendimenti) nei pannelli del calcolatore: il preset
-	di default riflette la normativa 2026, ma ogni numero è modificabile e ricalcola tutto.
+	di default riflette la normativa 2027, ma ogni numero è modificabile e ricalcola tutto.
 </p>

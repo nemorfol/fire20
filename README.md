@@ -47,7 +47,7 @@ Tutti i calcoli avvengono nel browser. I dati finanziari restano sul dispositivo
 
 ### Fiscalita' Italiana
 
-- IRPEF 2026 (23% / 33% / 43%)
+- IRPEF 2027 (23% / 33% / 43%)
 - Capital gains: 26% azioni/ETF, 12.5% titoli di stato
 - Fondi pensione: deducibilita' 5.300 EUR, rendimenti al 20%, prestazioni 9-15%
 - Calcolo TFR con rivalutazione

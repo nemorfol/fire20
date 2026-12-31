@@ -180,8 +180,12 @@ function calculateEarliestRetirementAge(params: INPSSimulatorParams): {
 
 	// Canale 3: Pensione anticipata contributiva (64 anni, 20 anni contributi, requisito importo)
 	const isFullContributive = params.firstEmploymentYear >= 1996;
-	const contributionYearsAt64 = 64 - contributionStartAge - gapYears + riscattoYears;
-	const earlyContributiveAge = isFullContributive && contributionYearsAt64 >= 20 ? 64 : Infinity;
+	const contributive = getPensionRequirements(params.birthYear + 64).earlyContributive;
+	const contributionYearsAt64 = contributive.age - contributionStartAge - gapYears + riscattoYears;
+	const earlyContributiveAge =
+		isFullContributive && contributionYearsAt64 >= contributive.minContributionYears
+			? contributive.age
+			: Infinity;
 
 	const earliest = Math.min(oldAgeEligible ? oldAge : Infinity, earlyAge, earlyContributiveAge);
 

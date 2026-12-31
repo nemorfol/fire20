@@ -1297,7 +1297,8 @@ Per compensare, dovresti vendere un'azione o un'obbligazione singola con 5.000�
 <p>Il Monte Carlo ora <strong>tassa il capital gain sui rendimenti positivi</strong> con la stessa aliquota della proiezione deterministica (prima applicava solo bollo/IVAFE, lasciando i rendimenti lordi): il "ventaglio" di esiti non è più sistematicamente più ottimista della proiezione. Anche l'esenzione bollo dei BFP è applicata in entrambi i motori.</p>
 
 <h3>Pensione INPS: adeguamento alla speranza di vita 2027-2028</h3>
-<p>Dopo il blocco fino al 2026, i requisiti tornano ad adeguarsi (decreto direttoriale 19/12/2025): <strong>+1 mese dal 2027</strong> e <strong>+3 mesi dal 2028</strong>. La vecchiaia passa da 67 a 67 anni e 1 mese (2027) e 67 e 3 mesi (2028); l'anticipata da 42a10m/41a10m a 43a1m/42a1m. La stima dell'età di pensione tiene conto dell'anno di decorrenza, così il "ponte" FIRE→pensione non è più sottostimato per chi va in pensione dopo il 2026.</p>
+<p>Dopo il blocco fino al 2026, i requisiti tornano ad adeguarsi (decreto direttoriale 19/12/2025): <strong>+1 mese dal 2027</strong> e <strong>+3 mesi dal 2028</strong>. La vecchiaia passa da 67 a 67 anni e 1 mese (2027) e 67 e 3 mesi (2028); l'anticipata da 42a10m/41a10m a 43a1m/42a1m. La stima dell'età di pensione tiene conto dell'anno di decorrenza, così il "ponte" FIRE→pensione non è più sottostimato per chi va in pensione dopo il 2026. L'adeguamento vale anche per la pensione anticipata contributiva: 64 anni e 1 mese nel 2027, 64 e 3 mesi dal 2028 (circolare INPS 28/2026). L'app arrotonda all'anno intero successivo, quindi mostra 65 anni.</p>
+<p><strong>Quota 64 non è inclusa:</strong> la misura sperimentale della Legge di Bilancio 2027 riguarda solo chi ha maturato 64 anni e 39 anni di contributi (38 per le donne) entro il 31/12/2026, con domanda entro il 30/4/2027.</p>
 
 <h3>Stop dei contributi INPS all'età FIRE</h3>
 <p>Chi punta al FIRE smette di lavorare (e di versare all'INPS) <strong>molto prima</strong> della pensione. Il simulatore INPS (in <em>Profilo → Pensione</em>) ha ora un toggle <strong>"Interrompi i contributi INPS all'età FIRE"</strong>: quando attivo, i versamenti si fermano alla fine del lavoro e nel <strong>gap</strong> fino alla pensione il montante <strong>si rivaluta soltanto</strong>, senza nuovi contributi. È <strong>attivo di default</strong> quando l'età FIRE precede quella pensionabile. Disattivandolo torni all'ipotesi (ottimistica) di lavoro continuato fino a 67. La differenza è tutt'altro che trascurabile: per un FIRE anticipato di 10-15 anni può valere <strong>centinaia di euro/mese</strong> di pensione lorda in meno. Il calcolatore mostra il confronto esplicito tra le due ipotesi.</p>
@@ -1306,7 +1307,8 @@ Per compensare, dovresti vendere un'azione o un'obbligazione singola con 5.000�
 <p>Sopra al calcolatore trovi adesso un pannello "Ipotesi attive" che mostra <strong>tutti</strong> i parametri normativi/fiscali che il calcolatore sta applicando in questo momento: scaglioni IRPEF, capital gain, bollo titoli, IVAFE, cedolare secca, INPS, fondo pensione, addizionali. Ogni numero del calcolatore puo' essere ricondotto a una delle aliquote del pannello.</p>
 <p>Puoi scegliere tra preset:</p>
 <ul>
-<li><strong>Normativa 2026 (default)</strong>: la riforma vigente, IRPEF a 3 scaglioni, fondo pensione con deduzione 5.300€</li>
+<li><strong>Normativa 2027 (default)</strong>: IRPEF a 3 scaglioni, fondo pensione con deduzione 5.300€, massimale INPS 2027. L'aliquota del 33% arriva a 55.000€ <strong>solo nel 2027</strong> (L. 242/2026): il calcolatore applica il risparmio, al massimo 500€, a quell'anno e torna a 50.000€ dal 2028</li>
+<li><strong>Normativa 2026</strong>: le regole dell'anno precedente, per confronto</li>
 <li><strong>Pre-riforma 2023</strong>: 4 scaglioni storici (utile per riconciliare CUD vecchi)</li>
 <li><strong>Ipotesi flat 23/33</strong>: scenario speculativo per stress test fiscale</li>
 </ul>
@@ -1638,7 +1640,7 @@ Per una RAL più alta (45.000€ media), la pensione netta sale a circa <strong>
 <ul>
 <li><strong>Pensione di vecchiaia</strong>: 67 anni e 1 mese di età nel 2027 (67 e 3 mesi dal 2028) + 20 anni di contributi</li>
 <li><strong>Pensione anticipata</strong>: 42 anni e 11 mesi di contributi (uomini) / 41 anni e 11 mesi (donne) nel 2027, 43 e 1 mese / 42 e 1 mese dal 2028, indipendentemente dall'età</li>
-<li><strong>Opzione contributiva anticipata</strong>: 64 anni con 20 anni di contributi, se la pensione è almeno 3 volte l'assegno sociale (circa 1.690€/mese nel 2027)</li>
+<li><strong>Opzione contributiva anticipata</strong>: 64 anni e 1 mese con 20 anni e 1 mese di contributi nel 2027 (64 e 3 mesi con 20 e 3 mesi dal 2028), se la pensione è almeno 3 volte l'assegno sociale (circa 1.690€/mese nel 2027)</li>
 </ul>
 
 <h3>L'Impatto della Pensione INPS sul Piano FIRE</h3>

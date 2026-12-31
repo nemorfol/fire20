@@ -249,12 +249,13 @@ export function getPensionRequirements(referenceYear: number = 2026): PensionReq
 			description: `Pensione anticipata: ${fmt(earlyMenMonths)} di contributi (uomini) o ${fmt(earlyWomenMonths)} (donne), indipendentemente dall'età`
 		},
 		earlyContributive: {
-			age: 64,
-			minContributionYears: 20,
+			// Anche questo canale segue la speranza di vita (circ. INPS 28/2026):
+			// 64a 1m + 20a 1m nel 2027, 64a 3m + 20a 3m dal 2028
+			age: 64 + adj / 12,
+			minContributionYears: 20 + adj / 12,
 			minPensionMultiple: 3,
 			socialAllowanceMonthly: SOCIAL_ALLOWANCE_MONTHLY,
-			description:
-				"Pensione anticipata contributiva: 64 anni, 20 anni di contributi, pensione >= 3 volte l'assegno sociale (563,72 €/mese nel 2027)"
+			description: `Pensione anticipata contributiva: ${fmt(64 * 12 + adj)} di età, ${fmt(20 * 12 + adj)} di contributi, pensione >= 3 volte l'assegno sociale (${SOCIAL_ALLOWANCE_MONTHLY.toLocaleString('it-IT')} €/mese)`
 		}
 	};
 }
@@ -296,11 +297,12 @@ export function estimatePensionAge(
 	// Canale 3: Pensione anticipata contributiva (64 anni, 20 anni contributi)
 	// Solo per contribuenti interamente contributivi (dal 1996 in poi)
 	const isFullContributive = birthYear + contributionStartAge >= 1996;
-	const contributionYearsAt64 = 64 - contributionStartAge;
+	// Decorrenza a 64 anni: anno diverso dal canale vecchiaia
+	const contributive = getPensionRequirements(birthYear + 64).earlyContributive;
+	const contributionYearsAt64 = contributive.age - contributionStartAge;
 	const earlyContributiveAge =
-		isFullContributive &&
-		contributionYearsAt64 >= requirements.earlyContributive.minContributionYears
-			? 64
+		isFullContributive && contributionYearsAt64 >= contributive.minContributionYears
+			? contributive.age
 			: Infinity;
 
 	// Restituisci l'età minima tra i canali disponibili

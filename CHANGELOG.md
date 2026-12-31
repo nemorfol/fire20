@@ -17,6 +17,9 @@ sua riga nella sezione «Non rilasciato».
 
 ### Aggiunto
 
+- **Normativa 2027** come preset predefinito (L. 242/2026, Bilancio 2027): il 33% fino a 55.000 € si
+  applica solo al 2027, dal 2028 torna la soglia di 50.000 €. Massimale INPS 126.209 € e prima
+  fascia 58.023,58 € (circ. INPS 134/2026, provvisori). «Normativa 2026» resta selezionabile.
 - **Preset «MSCI World in EUR, pesi storici»** (nuovo default del Monte Carlo storico): l'indice
   MSCI World vero (gross, 1970-2025), pesato per capitalizzazione e quindi con il peso USA storico
   di ogni anno, convertito in lire/EUR. Elimina il look-ahead del peso USA fisso. Il mix a peso
@@ -37,6 +40,8 @@ sua riga nella sezione «Non rilasciato».
 - **Import estratto conto INPS**: usava ancora il 5,723% di un vecchio biennio; ora la fonte unica.
 - **Assegno sociale**: 563,72 €/mese (2027) invece di 534,41 €, che era un importo superato. Cambia la
   soglia per il 100% in capitale del fondo pensione e quella per la pensione a 64 anni.
+- **Pensione anticipata contributiva**: 64 anni e 1 mese nel 2027, 64 e 3 mesi dal 2028 (circ. INPS
+  28/2026). Con l'arrotondamento all'anno intero la stima passa da 64 a 65 anni.
 - **Pensione del coniuge**: tassata come pensione (detrazione art. 13 co. 3 TUIR) e non come
   stipendio. Il netto del coniuge pensionato scende: 1.200 €/mese lordi danno 13.131 € l'anno
   invece di 13.953 €.

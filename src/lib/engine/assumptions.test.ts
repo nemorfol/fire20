@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
+	assumptionsForYear,
+	customizeAssumptions,
 	DEFAULT_2026,
+	DEFAULT_2027,
+	DEFAULT_ASSUMPTIONS,
+	getPreset,
 	getTransformationCoefficient,
 	getTransformationTable,
 	SOCIAL_ALLOWANCE_MONTHLY,
@@ -126,5 +131,41 @@ describe('IRPEF 2026 = 23 / 33 / 43 (taglio 2a aliquota 35->33)', () => {
 	it('40.000 -> 10.400 con le aliquote 2026', () => {
 		// 28000*0.23 + 12000*0.33 = 6440 + 3960 = 10400
 		expect(calculateIRPEF(40000).tax).toBeCloseTo(10400, 2);
+	});
+});
+
+// L. 242/2026 art. 1 c. 29: 33% fino a 55.000 SOLO per l'anno d'imposta 2027.
+// Se gli scaglioni temporanei finissero in irpefBrackets, le proiezioni dal
+// 2028 in poi sarebbero sbagliate.
+describe('IRPEF 2027: estensione temporanea del 33% a 55.000', () => {
+	const tax = (income: number, year: number) =>
+		calculateIRPEF(income, assumptionsForYear(DEFAULT_2027, year)).tax;
+
+	it('vale solo nel 2027, con risparmio massimo di 500 euro', () => {
+		expect(tax(55000, 2027)).toBeCloseTo(15350, 2); // 6.440 + 27.000 * 33%
+		expect(tax(55000, 2028)).toBeCloseTo(15850, 2);
+		expect(tax(55000, 2026)).toBeCloseTo(15850, 2);
+		expect(tax(100000, 2028) - tax(100000, 2027)).toBeCloseTo(500, 2);
+		expect(tax(50000, 2027)).toBe(tax(50000, 2028));
+	});
+
+	it('il default e il 2027 e i profili senza preset lo usano', () => {
+		expect(DEFAULT_ASSUMPTIONS).toBe(DEFAULT_2027);
+		expect(getPreset(undefined)).toBe(DEFAULT_2027);
+		expect(getPreset('default-2026')).toBe(DEFAULT_2026);
+	});
+
+	it('scaglioni personalizzati valgono per tutti gli anni', () => {
+		const custom = customizeAssumptions(DEFAULT_2027, {
+			irpefBrackets: [{ from: 0, to: Number.POSITIVE_INFINITY, rate: 0.2 }]
+		});
+		expect(assumptionsForYear(custom, 2027).irpefBrackets[0].rate).toBe(0.2);
+		const soloInps = customizeAssumptions(DEFAULT_2027, { inps: { massimale: 1 } });
+		expect(assumptionsForYear(soloInps, 2027).irpefBrackets[1].to).toBe(55000);
+	});
+
+	it('massimale e prima fascia 2027 (circ. INPS 134/2026)', () => {
+		expect(DEFAULT_2027.inps.massimale).toBe(126209);
+		expect(DEFAULT_2027.inps.primaFascia).toBe(58023.58);
 	});
 });

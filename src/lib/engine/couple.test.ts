@@ -31,6 +31,13 @@ describe('Cash flow del coniuge', () => {
 		expect(zero.pensionNet - alte.pensionNet).toBe(624); // 15.600 * 4%
 	});
 
+	it('il 33% fino a 55.000 vale solo nel 2027', () => {
+		const lavoro = { ...spouse, birthYear: 1990, annualIncome: 80000 };
+		const net = (y: number) => spouseYearlyCashFlow(lavoro, y, y, 0).netSalary;
+		expect(net(2027) - net(2028)).toBe(500);
+		expect(net(2026)).toBe(net(2028));
+	});
+
 	it('lo stipendio prima della pensione resta calcolato come busta paga', () => {
 		const cf = spouseYearlyCashFlow({ ...spouse, birthYear: 1980 }, 2026, 2026, 0);
 		expect(cf.netSalary).toBe(Math.round(calculateNetSalary(30000).net));
