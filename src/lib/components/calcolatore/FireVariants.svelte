@@ -26,9 +26,10 @@
 	<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
 		{#each variants as v (v.key)}
 			<div
-				class="rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800"
-				class:ring-2={v.key === 'standard'}
-				class:ring-primary-500={v.key === 'standard'}
+				class={[
+					'rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800',
+					{ 'ring-2': v.key === 'standard', 'ring-primary-500': v.key === 'standard' }
+				]}
 			>
 				<div class="mb-1 flex items-center justify-between gap-1">
 					<span class="text-sm font-semibold text-gray-900 dark:text-white">{v.label}</span>

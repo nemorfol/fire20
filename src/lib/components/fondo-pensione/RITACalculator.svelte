@@ -137,7 +137,7 @@
 
 {#if computed && result}
 	<!-- Risultato idoneita' -->
-	{@const r = result}
+	{const r = $derived(result)}
 	<Alert color={r.eligible ? 'green' : 'red'} class="mb-4">
 		{#snippet icon()}
 			{#if r.eligible}
@@ -191,7 +191,7 @@
 
 		<!-- Confronto RITA vs attesa -->
 		{#if comparison()}
-			{@const comp = comparison()}
+			{const comp = $derived(comparison())}
 			{#if comp}
 				<div class="mb-6 rounded-xl bg-white p-6 shadow-lg dark:bg-gray-800">
 					<h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">

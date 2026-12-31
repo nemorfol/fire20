@@ -225,7 +225,7 @@
 						</h3>
 						<SidebarGroup>
 							{#each section.items as item (item.href)}
-								{@const Icon = item.icon}
+								{const Icon = $derived(item.icon)}
 								<SidebarItem
 									label={t(item.labelKey)}
 									href={item.href}

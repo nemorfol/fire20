@@ -41,7 +41,7 @@
 		</div>
 
 		<!-- Expected Return -->
-		<div class:opacity-50={returnOverridden}>
+		<div class={{ 'opacity-50': returnOverridden }}>
 			<div class="mb-2 flex items-center justify-between">
 				<Label>Rendimento Annuo Atteso</Label>
 				<span class="text-lg font-bold text-green-600 tabular-nums dark:text-green-400">

@@ -180,9 +180,12 @@
 	</div>
 
 	<!-- Verdetto -->
-	{@const best =
-		resultAgevolato.netCost < resultStandard.netCost ? resultAgevolato : resultStandard}
-	{@const bestType = resultAgevolato.netCost < resultStandard.netCost ? 'agevolato' : 'standard'}
+	{const best = $derived(
+		resultAgevolato.netCost < resultStandard.netCost ? resultAgevolato : resultStandard
+	)}
+	{const bestType = $derived(
+		resultAgevolato.netCost < resultStandard.netCost ? 'agevolato' : 'standard'
+	)}
 	<Alert color={best.recommended ? 'green' : 'yellow'} class="mb-6">
 		{#snippet icon()}
 			{#if best.recommended}

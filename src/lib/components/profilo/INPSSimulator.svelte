@@ -383,12 +383,14 @@
 			{/if}
 			<!-- Gaps -->
 			{#each careerGaps as gap}
-				{@const gapStart =
+				{const gapStart = $derived(
 					timelineTotalYears > 0
 						? ((gap.fromYear - timelineStartYear) / timelineTotalYears) * 100
-						: 0}
-				{@const gapWidth =
-					timelineTotalYears > 0 ? ((gap.toYear - gap.fromYear) / timelineTotalYears) * 100 : 0}
+						: 0
+				)}
+				{const gapWidth = $derived(
+					timelineTotalYears > 0 ? ((gap.toYear - gap.fromYear) / timelineTotalYears) * 100 : 0
+				)}
 				<div
 					class="absolute top-0 h-full bg-red-400 dark:bg-red-600"
 					style="left: {gapStart}%; width: {gapWidth}%"
