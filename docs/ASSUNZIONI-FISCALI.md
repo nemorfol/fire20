@@ -107,6 +107,16 @@ Fonte unica per tutto il motore (`pension-italy.ts` e `inps-simulator.ts` li imp
 Ogni coefficiente 2027-2028 coincide col reciproco del divisore pubblicato (test in
 `assumptions.test.ts`).
 
+**Requisiti di accesso** (`findEarliestPension` in `pension-italy.ts`; art. 24 c. 6-7 e 10-11
+D.L. 201/2011, circ. INPS 28/2026). Contributivi puri: 64 anni + 20 di contributi + importo ≥ 3,0
+volte l'assegno sociale (3,2 dal 2030); 67 anni + 20 + importo ≥ 1 volta; 71 anni + 5, senza importo.
+Età e anni minimi dei 64 anni seguono la speranza di vita. Soglie future indicizzate al 2%.
+Non modellati: soglia ridotta per le madri (2,8/2,6), finestre di 3 mesi, tetto di 5 volte il minimo
+prima della vecchiaia.
+
+**Massimale nel montante** (`contributionBase` in `inps-core.ts`; art. 2 c. 18 L. 335/1995): solo per
+iscritti dal 1996, indicizzato al 2% annuo.
+
 **Assegno sociale 2027**: 563,72 €/mese (546,24 € + 3,2%), circolare INPS 134/2026 (da stampa di
 settore; rivalutazione provvisoria) — `SOCIAL_ALLOWANCE_MONTHLY` in `assumptions.ts`.
 

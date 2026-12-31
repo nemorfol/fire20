@@ -42,6 +42,12 @@ sua riga nella sezione «Non rilasciato».
   soglia per il 100% in capitale del fondo pensione e quella per la pensione a 64 anni.
 - **Pensione anticipata contributiva**: 64 anni e 1 mese nel 2027, 64 e 3 mesi dal 2028 (circ. INPS
   28/2026). Con l'arrotondamento all'anno intero la stima passa da 64 a 65 anni.
+- **Eta' di accesso alla pensione INPS**: verificati anni di contributi effettivi (fermi allo stop FIRE)
+  e importo minimo (3 volte l'assegno sociale a 64 anni, 3,2 dal 2030; 1 volta per la vecchiaia), con
+  il canale a 71 anni e 5 di contributi. Prima si dava per raggiunta l'uscita a 64 anni anche con
+  meno di 20 anni versati. Un avviso spiega perche' la decorrenza slitta.
+- **Massimale contributivo nel montante** (E4) per gli iscritti dal 1996, indicizzato all'inflazione:
+  le pensioni stimate calano per i redditi sopra circa 126.000 €.
 - **Pensione del coniuge**: tassata come pensione (detrazione art. 13 co. 3 TUIR) e non come
   stipendio. Il netto del coniuge pensionato scende: 1.200 €/mese lordi danno 13.131 € l'anno
   invece di 13.953 €.
