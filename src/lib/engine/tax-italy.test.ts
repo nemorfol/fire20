@@ -14,13 +14,13 @@ import {
 	calculatePropertyCapitalGainsTax,
 	blendedCapitalGainsRate
 } from './tax-italy';
-import { customizeAssumptions, DEFAULT_2026 } from './assumptions';
+import { customizeAssumptions, DEFAULT_ASSUMPTIONS } from './assumptions';
 
 // Scaglioni IRPEF della riforma 2024 confermata per il 2025 (Legge di Bilancio
 // 2025): 23% fino a 28.000, 35% da 28.000 a 50.000, 43% oltre. Li passiamo
 // ESPLICITI per testare la meccanica progressiva indipendentemente dal default
 // del preset (la cui aliquota intermedia 2026 e' in fase di verifica normativa).
-const IRPEF_2025 = customizeAssumptions(DEFAULT_2026, {
+const IRPEF_2025 = customizeAssumptions(DEFAULT_ASSUMPTIONS, {
 	irpefBrackets: [
 		{ from: 0, to: 28000, rate: 0.23 },
 		{ from: 28000, to: 50000, rate: 0.35 },
@@ -194,19 +194,19 @@ describe('Contributi INPS lavoratore: banda +1% e massimale', () => {
 	});
 
 	it('tra prima fascia e massimale: +1% sulla fascia eccedente', () => {
-		// 56224*0.0919 + (80000-56224)*0.1019
-		const atteso = 56224 * 0.0919 + (80000 - 56224) * 0.1019;
+		// Prima fascia 2027: 58.023,58 (circ. INPS 134/2026)
+		const atteso = 58023.58 * 0.0919 + (80000 - 58023.58) * 0.1019;
 		expect(calculateInpsWorkerContribution(80000, 'dipendente')).toBeCloseTo(atteso, 1);
 	});
 
 	it('oltre il massimale: nessun versamento aggiuntivo (cap)', () => {
-		const alMassimale = calculateInpsWorkerContribution(122295, 'dipendente');
+		const alMassimale = calculateInpsWorkerContribution(126209, 'dipendente');
 		const oltre = calculateInpsWorkerContribution(200000, 'dipendente');
 		expect(oltre).toBeCloseTo(alMassimale, 2);
 	});
 
 	it('gestione separata (autonomo): base cappata al massimale', () => {
-		expect(calculateInpsWorkerContribution(200000, 'autonomo')).toBeCloseTo(122295 * 0.2623, 1);
+		expect(calculateInpsWorkerContribution(200000, 'autonomo')).toBeCloseTo(126209 * 0.2623, 1);
 	});
 });
 
@@ -234,7 +234,7 @@ describe('Imposta di successione (D.Lgs. 346/1990)', () => {
 });
 
 describe('blendedCapitalGainsRate', () => {
-	const cap = DEFAULT_2026.capital;
+	const cap = DEFAULT_ASSUMPTIONS.capital;
 	it('tutto azioni -> 26%', () => {
 		expect(blendedCapitalGainsRate({ stocks: 100000 }, cap)).toBeCloseTo(0.26, 5);
 	});

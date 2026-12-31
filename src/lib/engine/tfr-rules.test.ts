@@ -15,7 +15,7 @@ import {
  *   limite del 10% aventi diritto/anno per aziende > 25 dipendenti).
  * - Destinazione TFR: D.Lgs. 252/2005 (rivalutazione azienda 1,5% + 75% inflazione;
  *   fondo pensione tassato 20% sui rendimenti e 15%→9% sui contributi in prestazione).
- * - Rivalutazione TFR in azienda: coerente con `DEFAULT_2026.tfr` (1,5% fisso + 75%
+ * - Rivalutazione TFR in azienda: coerente con `DEFAULT_ASSUMPTIONS.tfr` (1,5% fisso + 75%
  *   inflazione) in assumptions.ts / docs/ASSUNZIONI-FISCALI.md.
  */
 

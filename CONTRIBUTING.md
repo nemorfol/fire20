@@ -66,7 +66,7 @@ funzionalità. Ogni nuova feature utente richiede un blocco descrittivo dedicato
 
 ### 2. Mai cambiare aliquote/valori fiscali senza fonte citata
 
-[`src/lib/engine/assumptions.ts`](src/lib/engine/assumptions.ts) (`DEFAULT_2026`) è l'**unica
+[`src/lib/engine/assumptions.ts`](src/lib/engine/assumptions.ts) (`DEFAULT_ASSUMPTIONS`, oggi `DEFAULT_2027`) è l'**unica
 fonte** delle aliquote/soglie/coefficienti fiscali; la pagina `/metodologia` li legge a runtime
 e li mostra con le fonti. Ogni modifica a un valore fiscale richiede la **fonte normativa
 citata nel commento**. Un errore qui falsa tutte le proiezioni.

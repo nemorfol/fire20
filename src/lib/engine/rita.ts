@@ -41,7 +41,7 @@
  * `projectPortfolio` (l'ultimo anno di lavoro e' quello di eta' = retirementAge).
  */
 
-import { DEFAULT_2026, type AssumptionSet } from './assumptions';
+import { DEFAULT_ASSUMPTIONS, type AssumptionSet } from './assumptions';
 
 export interface PensionFundInput {
 	/** Montante attuale del fondo (euro di oggi) */
@@ -93,7 +93,7 @@ export interface PensionFundPlan {
 /** Aliquota della ritenuta su RITA e prestazioni (art. 11, c. 6, D.Lgs. 252/2005) */
 export function pensionFundBenefitTaxRate(
 	participationYears: number | undefined,
-	assumptions: AssumptionSet = DEFAULT_2026
+	assumptions: AssumptionSet = DEFAULT_ASSUMPTIONS
 ): number {
 	const { benefitTaxBase, benefitTaxReductionPerYear, benefitTaxFloor } = assumptions.pensionFund;
 	if (participationYears === undefined) return benefitTaxBase;
@@ -136,7 +136,7 @@ export function planPensionFund(input: PensionFundInput): PensionFundPlan {
 		inpsContributionYearsAtFire,
 		participationYears,
 		ritaEnabled = true,
-		assumptions = DEFAULT_2026
+		assumptions = DEFAULT_ASSUMPTIONS
 	} = input;
 
 	const empty: PensionFundPlan = {
@@ -261,7 +261,7 @@ export function pensionFundPlanFromProfile(
 		assumptions?: AssumptionSet;
 	}
 ): PensionFundPlan {
-	const assumptions = opts.assumptions ?? DEFAULT_2026;
+	const assumptions = opts.assumptions ?? DEFAULT_ASSUMPTIONS;
 	const netNominal = opts.nominalReturn * (1 - assumptions.pensionFund.returnTaxRate);
 	return planPensionFund({
 		balance: p.portfolio.pensionFund ?? 0,

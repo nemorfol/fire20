@@ -29,7 +29,7 @@
 	let tfrToFund = $state(true);
 	let firstEmploymentYear = $state(2010);
 	let fundJoinYear = $state(2012);
-	let currentYear = $state(2026);
+	const currentYear = new Date().getFullYear();
 	let avgFirst5Contributions = $state(2000);
 	let currentAge = $state(35);
 	let retirementAge = $state(67);
@@ -115,11 +115,17 @@
 		</div>
 		<div>
 			<Label for="co-first" class="mb-1">Anno primo impiego</Label>
-			<Input id="co-first" type="number" bind:value={firstEmploymentYear} min={1990} max={2026} />
+			<Input
+				id="co-first"
+				type="number"
+				bind:value={firstEmploymentYear}
+				min={1990}
+				max={currentYear}
+			/>
 		</div>
 		<div>
 			<Label for="co-join" class="mb-1">Anno iscrizione al fondo</Label>
-			<Input id="co-join" type="number" bind:value={fundJoinYear} min={1990} max={2026} />
+			<Input id="co-join" type="number" bind:value={fundJoinYear} min={1990} max={currentYear} />
 		</div>
 		<div>
 			<Label for="co-avg5" class="mb-1">Media contributi primi 5 anni</Label>

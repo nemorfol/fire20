@@ -6,7 +6,7 @@
 
 import { calculateWithdrawal } from './withdrawal';
 import { calculateNetSalary, invertNetSalary, calculatePortfolioStampDuties } from './tax-italy';
-import { DEFAULT_2026, type AssumptionSet } from './assumptions';
+import { assumptionsForYear, DEFAULT_ASSUMPTIONS, type AssumptionSet } from './assumptions';
 import { totalFamilyExpenses, totalUniversityExpenses } from './family';
 import { computeYearlyImpact, type LifeEvent } from './life-events';
 import { spouseYearlyCashFlow } from './couple';
@@ -159,7 +159,7 @@ export interface ProjectionParams {
 	lifeEvents?: LifeEvent[];
 	/**
 	 * Set di ipotesi fiscali/normative (aliquote IRPEF, INPS, capital gain,
-	 * bollo titoli, IVAFE, fondo pensione). Se omesso usa DEFAULT_2026.
+	 * bollo titoli, IVAFE, fondo pensione). Se omesso usa DEFAULT_ASSUMPTIONS.
 	 */
 	assumptions?: AssumptionSet;
 	/**
@@ -541,7 +541,7 @@ export function projectPortfolio(params: ProjectionParams): YearlyProjection[] {
 		regionalTaxRate,
 		municipalTaxRate,
 		lifeEvents,
-		assumptions = DEFAULT_2026,
+		assumptions = DEFAULT_ASSUMPTIONS,
 		foreignBrokerShare = 0,
 		bolloExemptShare = 0,
 		spendingSmile,
@@ -804,19 +804,20 @@ export function projectPortfolio(params: ProjectionParams): YearlyProjection[] {
 			// Lordo→netto: invertNetSalary inverte numericamente (bisezione) la
 			// funzione gross→net, ora comprensiva di detrazioni e cuneo (tax-italy.ts).
 			const netTargetNominal = (annualContribution + annualExpenses) * inflationCumulative;
+			const taxRules = assumptionsForYear(assumptions, year);
 			const grossExact = invertNetSalary(
 				netTargetNominal,
 				contractType,
 				useSurtaxes.regional,
 				useSurtaxes.municipal,
-				assumptions
+				taxRules
 			);
 			const finalBreakdown = calculateNetSalary(
 				grossExact,
 				contractType,
 				useSurtaxes.regional,
 				useSurtaxes.municipal,
-				assumptions
+				taxRules
 			);
 			grossSalary = finalBreakdown.gross;
 			netSalary = finalBreakdown.net;

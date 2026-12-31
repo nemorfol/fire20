@@ -8,7 +8,7 @@
  * usano i default 2026.
  */
 import {
-	DEFAULT_2026,
+	DEFAULT_ASSUMPTIONS,
 	type AssumptionSet,
 	type CapitalIncomeRates,
 	type IRPEFBracketDef
@@ -79,19 +79,19 @@ export interface WithdrawalComposition {
  * Costante esportata solo per retrocompatibilita': il vero "ground truth"
  * sono gli scaglioni dentro AssumptionSet.
  */
-export const IRPEF_BRACKETS: IRPEFBracketDef[] = DEFAULT_2026.irpefBrackets;
+export const IRPEF_BRACKETS: IRPEFBracketDef[] = DEFAULT_ASSUMPTIONS.irpefBrackets;
 
 /**
  * Calcola l'IRPEF su un reddito annuale lordo applicando gli scaglioni
  * dell'AssumptionSet passato (o quelli di default 2026 se omesso).
  *
  * @param annualIncome - Reddito annuale lordo imponibile
- * @param assumptions - Set di aliquote da usare. Se omesso usa DEFAULT_2026.
+ * @param assumptions - Set di aliquote da usare. Se omesso usa DEFAULT_ASSUMPTIONS.
  * @returns Oggetto con imposta totale, aliquota effettiva e dettaglio scaglioni
  */
 export function calculateIRPEF(
 	annualIncome: number,
-	assumptions: AssumptionSet = DEFAULT_2026
+	assumptions: AssumptionSet = DEFAULT_ASSUMPTIONS
 ): IRPEFResult {
 	if (annualIncome <= 0) {
 		return { tax: 0, effectiveRate: 0, brackets: [] };
@@ -147,7 +147,7 @@ export function calculateIRPEF(
  */
 export function invertIRPEF(
 	targetNetIRPEF: number,
-	assumptions: AssumptionSet = DEFAULT_2026
+	assumptions: AssumptionSet = DEFAULT_ASSUMPTIONS
 ): number {
 	if (targetNetIRPEF <= 0) return 0;
 	let cumulativeTax = 0;
@@ -175,7 +175,7 @@ export function invertIRPEF(
 /**
  * Calcola la tassa sulle plusvalenze (capital gains tax) in Italia.
  *
- * Aliquote di default (DEFAULT_2026):
+ * Aliquote di default (DEFAULT_ASSUMPTIONS):
  * - 26% per azioni, ETF, obbligazioni corporate, fondi
  * - 12.5% per titoli di stato (BTP, BOT, CCT) e equiparati
  *
@@ -187,7 +187,7 @@ export function invertIRPEF(
 export function calculateCapitalGainsTax(
 	gains: number,
 	assetType: 'stocks' | 'etf' | 'corporate_bonds' | 'government_bonds',
-	assumptions: AssumptionSet = DEFAULT_2026
+	assumptions: AssumptionSet = DEFAULT_ASSUMPTIONS
 ): number {
 	if (gains <= 0) return 0;
 
@@ -256,7 +256,7 @@ export function blendedCapitalGainsRate(
  */
 export function calculateStampDuty(
 	portfolioValue: number,
-	assumptions: AssumptionSet = DEFAULT_2026
+	assumptions: AssumptionSet = DEFAULT_ASSUMPTIONS
 ): number {
 	if (portfolioValue <= 0) return 0;
 	return Math.round(portfolioValue * assumptions.capital.stampDuty * 100) / 100;
@@ -275,7 +275,7 @@ export function calculateStampDuty(
  */
 export function calculateIVAFE(
 	foreignAssetsValue: number,
-	assumptions: AssumptionSet = DEFAULT_2026
+	assumptions: AssumptionSet = DEFAULT_ASSUMPTIONS
 ): number {
 	if (foreignAssetsValue <= 0) return 0;
 	return Math.round(foreignAssetsValue * assumptions.capital.ivafe * 100) / 100;
@@ -372,7 +372,7 @@ export interface PortfolioStampDutiesResult {
 export function calculatePortfolioStampDuties(
 	italianValue: number,
 	foreignValue: number,
-	assumptions: AssumptionSet = DEFAULT_2026
+	assumptions: AssumptionSet = DEFAULT_ASSUMPTIONS
 ): PortfolioStampDutiesResult {
 	const stampDuty = calculateStampDuty(italianValue, assumptions);
 	const ivafe = calculateIVAFE(foreignValue, assumptions);
@@ -415,7 +415,7 @@ export interface RentalTaxComparison {
 export function compareRentalTax(
 	grossRent: number,
 	otherIncome: number,
-	assumptions: AssumptionSet = DEFAULT_2026
+	assumptions: AssumptionSet = DEFAULT_ASSUMPTIONS
 ): RentalTaxComparison {
 	if (grossRent <= 0) {
 		const empty = { rate: 0, tax: 0, net: 0 };
@@ -617,8 +617,8 @@ export function calculateExtraDeductibility(
 	currentYear: number,
 	avgAnnualContributions: number
 ): ExtraDeductibilityResult {
-	const ORDINARY_LIMIT = 5300;
-	const EXTRA_LIMIT = 2650;
+	const ORDINARY_LIMIT = DEFAULT_ASSUMPTIONS.pensionFund.maxDeduction;
+	const EXTRA_LIMIT = DEFAULT_ASSUMPTIONS.pensionFund.extraDeduction;
 	const OLD_ORDINARY_LIMIT = 5164.57;
 
 	// Requisito base: primo impiego dopo 1/1/2007
@@ -708,8 +708,10 @@ export function calculatePensionFundTax(
 	extraDeductionAmount: number = 0
 ): PensionFundTaxResult {
 	// Deduzione massima annuale (ordinaria + eventuale extra)
-	const ordinaryMax = 5300;
-	const extraMax = extraDeductionEligible ? Math.min(extraDeductionAmount, 2650) : 0;
+	const ordinaryMax = DEFAULT_ASSUMPTIONS.pensionFund.maxDeduction;
+	const extraMax = extraDeductionEligible
+		? Math.min(extraDeductionAmount, DEFAULT_ASSUMPTIONS.pensionFund.extraDeduction)
+		: 0;
 	const maxDeduction = ordinaryMax + extraMax;
 	const contributionDeduction = Math.min(contributions, maxDeduction);
 
@@ -874,9 +876,9 @@ export interface TotalIncomeTaxResult {
  */
 export function calculateTotalIncomeTax(
 	grossIncome: number,
-	regionalRate: number = DEFAULT_2026.surtaxes.regional,
-	municipalRate: number = DEFAULT_2026.surtaxes.municipal,
-	assumptions: AssumptionSet = DEFAULT_2026
+	regionalRate: number = DEFAULT_ASSUMPTIONS.surtaxes.regional,
+	municipalRate: number = DEFAULT_ASSUMPTIONS.surtaxes.municipal,
+	assumptions: AssumptionSet = DEFAULT_ASSUMPTIONS
 ): TotalIncomeTaxResult {
 	if (grossIncome <= 0) {
 		return { irpef: 0, regional: 0, municipal: 0, total: 0, effectiveRate: 0 };
@@ -897,8 +899,8 @@ export function calculateTotalIncomeTax(
 /**
  * Contributi previdenziali INPS a carico del lavoratore (trattenuti in busta
  * paga). Aliquote 2026:
- * - Dipendente (post-1995): 9.19% fino alla prima fascia (~56.224€ nel 2026),
- *   10.19% tra prima fascia e massimale (~122.295€), 0 oltre il massimale
+ * - Dipendente (post-1995): 9.19% fino alla prima fascia (~58.024€ nel 2027),
+ *   10.19% tra prima fascia e massimale (~126.209€), 0 oltre il massimale
  * - Parasubordinato (co.co.co iscritti alla gestione separata): 1/3 del 33.72% a carico ~11.24%
  * - Autonomo iscritto alla gestione separata: per convenzione consideriamo il
  *   26.23% nominale (in realta' l'autonomo paga tutto ma qui si calcola la
@@ -910,7 +912,7 @@ export function calculateTotalIncomeTax(
 export function calculateInpsWorkerContribution(
 	grossIncome: number,
 	contractType: 'dipendente' | 'autonomo' | 'parasubordinato' = 'dipendente',
-	assumptions: AssumptionSet = DEFAULT_2026
+	assumptions: AssumptionSet = DEFAULT_ASSUMPTIONS
 ): number {
 	if (grossIncome <= 0) return 0;
 
@@ -1027,9 +1029,9 @@ export function calculateEmployeeRelief(
 export function calculateNetSalary(
 	grossIncome: number,
 	contractType: 'dipendente' | 'autonomo' | 'parasubordinato' = 'dipendente',
-	regionalRate: number = DEFAULT_2026.surtaxes.regional,
-	municipalRate: number = DEFAULT_2026.surtaxes.municipal,
-	assumptions: AssumptionSet = DEFAULT_2026
+	regionalRate: number = DEFAULT_ASSUMPTIONS.surtaxes.regional,
+	municipalRate: number = DEFAULT_ASSUMPTIONS.surtaxes.municipal,
+	assumptions: AssumptionSet = DEFAULT_ASSUMPTIONS
 ): NetSalaryBreakdown {
 	if (grossIncome <= 0) {
 		return {
@@ -1097,9 +1099,9 @@ export function calculateNetSalary(
 export function invertNetSalary(
 	targetNet: number,
 	contractType: 'dipendente' | 'autonomo' | 'parasubordinato' = 'dipendente',
-	regionalRate: number = DEFAULT_2026.surtaxes.regional,
-	municipalRate: number = DEFAULT_2026.surtaxes.municipal,
-	assumptions: AssumptionSet = DEFAULT_2026
+	regionalRate: number = DEFAULT_ASSUMPTIONS.surtaxes.regional,
+	municipalRate: number = DEFAULT_ASSUMPTIONS.surtaxes.municipal,
+	assumptions: AssumptionSet = DEFAULT_ASSUMPTIONS
 ): number {
 	if (targetNet <= 0) return 0;
 	const netOf = (g: number) =>
@@ -1153,7 +1155,7 @@ export function calculatePensionerRelief(redditoComplessivo: number): number {
  */
 export function calculateNetPension(
 	grossAnnual: number,
-	assumptions: AssumptionSet = DEFAULT_2026
+	assumptions: AssumptionSet = DEFAULT_ASSUMPTIONS
 ): number {
 	if (grossAnnual <= 0) return 0;
 	const irpef = Math.max(
@@ -1178,7 +1180,7 @@ export function calculateDeductionSaving(
 	grossSalary: number,
 	deduction: number,
 	contractType: 'dipendente' | 'autonomo' | 'parasubordinato' = 'dipendente',
-	assumptions: AssumptionSet = DEFAULT_2026
+	assumptions: AssumptionSet = DEFAULT_ASSUMPTIONS
 ): number {
 	const taxable = Math.max(
 		0,

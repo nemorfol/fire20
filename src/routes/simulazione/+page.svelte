@@ -16,7 +16,7 @@
 		type HistoricalAsset,
 		type SeriesPresetId
 	} from '$lib/data/default-series';
-	import { DEFAULT_2026, getPreset } from '$lib/engine/assumptions';
+	import { DEFAULT_ASSUMPTIONS, getPreset } from '$lib/engine/assumptions';
 	import { blendedCapitalGainsRate } from '$lib/engine/tax-italy';
 	import { createResult, getAllResults, deleteResult } from '$lib/db/results';
 	import { getAllProfiles } from '$lib/db/profiles';
@@ -352,8 +352,8 @@
 			glidePathEnabled: params.glidePathEnabled,
 			glidePathStartEquity: params.glidePathStartEquity,
 			glidePathEndEquity: params.glidePathEndEquity,
-			stampDutyRate: params.stampDutyRate ?? DEFAULT_2026.capital.stampDuty,
-			ivafeRate: params.ivafeRate ?? DEFAULT_2026.capital.ivafe,
+			stampDutyRate: params.stampDutyRate ?? DEFAULT_ASSUMPTIONS.capital.stampDuty,
+			ivafeRate: params.ivafeRate ?? DEFAULT_ASSUMPTIONS.capital.ivafe,
 			foreignBrokerShare: params.foreignBrokerShare ?? 0,
 			capitalGainsTaxRate: params.capitalGainsTaxRate ?? mcCapGainsRate,
 			capitalGainsTaxMode: params.capitalGainsTaxMode,

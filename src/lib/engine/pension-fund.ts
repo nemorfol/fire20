@@ -6,7 +6,8 @@
 
 import { getTransformationCoefficient } from './pension-italy';
 import {
-	DEFAULT_2026,
+	assumptionsForYear,
+	DEFAULT_ASSUMPTIONS,
 	RISCATTO_AGEVOLATO_COSTO_ANNUO,
 	RISCATTO_LAUREA_AGEVOLATO_2026,
 	SOCIAL_ALLOWANCE_MONTHLY
@@ -918,7 +919,7 @@ export function optimizeContributions(
 	} = params;
 
 	// Limiti deducibilita' (ordinaria + eventuale extra post-2007)
-	const ordinaryDeduction = DEFAULT_2026.pensionFund.maxDeduction;
+	const ordinaryDeduction = DEFAULT_ASSUMPTIONS.pensionFund.maxDeduction;
 	const { extraDeduction, totalMaxDeduction } = calculateExtraDeductibility(
 		firstEmploymentYear,
 		fundJoinYear,
@@ -927,16 +928,19 @@ export function optimizeContributions(
 	);
 
 	// TFR annuale: stipendio / 13.5
-	const annualTFR = tfrToFund ? annualSalary / DEFAULT_2026.tfr.divisor : 0;
+	const annualTFR = tfrToFund ? annualSalary / DEFAULT_ASSUMPTIONS.tfr.divisor : 0;
 
 	// Contributo ottimale = max deducibile - contributo datore. Il TFR conferito NON
 	// e' deducibile e non consuma il plafond (art. 8 D.Lgs. 252/2005).
 	const optimalContribution = Math.max(0, totalMaxDeduction - employerContribution);
 
+	const taxRules = assumptionsForYear(DEFAULT_ASSUMPTIONS, currentYear);
 	// Risparmio IRPEF: solo contributi propri + datore, entro il tetto
 	const irpefSaved = calculateDeductionSaving(
 		annualSalary,
-		Math.min(currentContribution + employerContribution, totalMaxDeduction)
+		Math.min(currentContribution + employerContribution, totalMaxDeduction),
+		'dipendente',
+		taxRules
 	);
 
 	// Proiezione montante alla pensione
@@ -973,7 +977,9 @@ export function optimizeContributions(
 			const totalWithEmployer = l.annualContribution + employerContribution + annualTFR;
 			const saving = calculateDeductionSaving(
 				annualSalary,
-				Math.min(l.annualContribution + employerContribution, totalMaxDeduction)
+				Math.min(l.annualContribution + employerContribution, totalMaxDeduction),
+				'dipendente',
+				taxRules
 			);
 			const netCost = l.annualContribution - saving;
 

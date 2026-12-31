@@ -46,9 +46,9 @@ describe('getPensionRequirements', () => {
 });
 
 describe('estimatePensionAge', () => {
-	it('contribuente pieno con carriera lunga: vince la contributiva a 64', () => {
+	it('contribuente pieno con carriera lunga: vince la contributiva (64a 3m dal 2028, circ. INPS 28/2026 -> 65)', () => {
 		// nato 1990, inizio a 25 (2015 >= 1996 -> pienamente contributivo)
-		expect(estimatePensionAge(1990, 25, 'M')).toBe(64);
+		expect(estimatePensionAge(1990, 25, 'M')).toBe(65);
 	});
 	it('vince la vecchiaia: l adeguamento sposta da 67 a 68 (ceil di 67a3m)', () => {
 		// stesso profilo (inizio a 45, vince il canale vecchiaia), diversa decorrenza:
