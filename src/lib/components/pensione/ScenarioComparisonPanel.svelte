@@ -31,7 +31,7 @@
 		result: INPSSimulatorResult | null;
 	};
 
-	// L'engine INPS supporta eta massima 71 (coefficienti di trasformazione 2025-2026)
+	// L'engine INPS supporta eta massima 71 (coefficienti di trasformazione 2027-2028)
 	const MAX_RETIREMENT_AGE = 71;
 
 	let variants = $derived.by((): Variant[] => {
@@ -64,7 +64,7 @@
 					...baseParams,
 					riscattoLaurea: {
 						years: 3,
-						cost: calculateRiscattoLaureaCost(3, baseParams.contractType)
+						cost: calculateRiscattoLaureaCost(3)
 					}
 				},
 				result: null
@@ -148,8 +148,8 @@
 			</TableHead>
 			<TableBody>
 				{#each variants as v (v.id)}
-					{@const delta = deltaVsBase(v)}
-					{@const res = v.result}
+					{const delta = $derived(deltaVsBase(v))}
+					{const res = $derived(v.result)}
 					<TableBodyRow class={v.id === 'base' ? 'bg-blue-50 dark:bg-blue-900/20' : ''}>
 						<TableBodyCell>
 							<div class="font-medium">{v.label}</div>
@@ -190,7 +190,7 @@
 	</div>
 
 	<p class="mt-4 text-xs text-gray-500 dark:text-gray-400">
-		Nota: i risultati sono stime basate sui coefficienti di trasformazione 2025-2026 e una
+		Nota: i risultati sono stime basate sui coefficienti di trasformazione 2027-2028 e una
 		rivalutazione del montante pari al PIL nominale medio (1,5%/anno). Variazioni normative possono
 		alterare questi valori.
 	</p>

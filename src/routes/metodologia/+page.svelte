@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { Heading, Breadcrumb, BreadcrumbItem, Card, Alert, Badge } from 'flowbite-svelte';
-	import { DEFAULT_2026 } from '$lib/engine/assumptions';
+	import {
+		DEFAULT_ASSUMPTIONS,
+		getTransformationCoefficient,
+		RISCATTO_AGEVOLATO_COSTO_ANNUO
+	} from '$lib/engine/assumptions';
 	import {
 		SERIES_IT_DEFAULT,
 		SERIES_IT_WORLD,
@@ -10,7 +14,7 @@
 	} from '$lib/data/default-series';
 	import { ITL_PER_EUR } from '$lib/data/fx';
 
-	const a = DEFAULT_2026;
+	const a = DEFAULT_ASSUMPTIONS;
 	const pct = (x: number) => (x * 100).toLocaleString('it-IT', { maximumFractionDigits: 2 }) + '%';
 	const eur = (x: number) => x.toLocaleString('it-IT') + ' €';
 	const win = (ys: number[]) => `${ys[0]}-${ys[ys.length - 1]}`;
@@ -19,18 +23,30 @@
 	const winUS = win(alignHistory(SERIES_US_CLASSIC, ['stocks', 'bonds']).years);
 
 	// Ogni voce: valore usato dal motore + fonte normativa. I valori sono letti
-	// da DEFAULT_2026 cosi' restano allineati al motore.
+	// da DEFAULT_ASSUMPTIONS cosi' restano allineati al motore.
 	const voci: { voce: string; valore: string; fonte: string }[] = [
 		{
-			voce: 'IRPEF 2026 (scaglioni)',
-			valore: '23% fino a 28.000 · 33% da 28.000 a 50.000 · 43% oltre',
-			fonte: 'Legge di Bilancio 2026 (riduzione della 2ª aliquota dal 35% al 33%)'
+			voce: 'IRPEF (scaglioni)',
+			valore:
+				'23% fino a 28.000 · 33% da 28.000 a 50.000 · 43% oltre. Solo nel 2027 il 33% arriva a 55.000',
+			fonte:
+				'Art.11 TUIR; Legge di Bilancio 2026 (2ª aliquota al 33%); L. 242/2026 art.1 c.29 (soglia 55.000 per il solo 2027)'
 		},
 		{
 			voce: 'Detrazioni lavoro dipendente',
-			valore: 'art.13 TUIR (1.955 fino a 15k, decrescente) + cuneo 2026',
+			valore: 'art.13 TUIR (1.955 fino a 15k, decrescente) + cuneo (invariati nel 2027)',
 			fonte:
 				'Art.13 co.1 TUIR; riduzione cuneo fiscale resa strutturale (Legge di Bilancio 2025/2026)'
+		},
+		{
+			voce: 'Detrazione redditi da pensione',
+			valore: '1.955 fino a 8.500, decrescente fino a zero a 50.000',
+			fonte: 'Art.13 co.3 e 3-bis TUIR (L. 234/2021)'
+		},
+		{
+			voce: 'Riscatto laurea agevolato (domande 2026)',
+			valore: `${eur(RISCATTO_AGEVOLATO_COSTO_ANNUO)} per anno di studi, deducibile`,
+			fonte: 'Art.2 c.5-quater D.Lgs. 184/1997; minimale artigiani/commercianti 18.808€ × 33%'
 		},
 		{
 			voce: 'Capital gain',
@@ -53,14 +69,14 @@
 			fonte: 'L.335/1995 (massimale post-1995); addizionale 1% L.438/1992'
 		},
 		{
-			voce: 'Massimale contributivo 2026',
+			voce: 'Massimale contributivo 2027',
 			valore: eur(a.inps.massimale),
-			fonte: 'INPS, circolare n.6 del 30/01/2026 (rivalutazione ISTAT)'
+			fonte: 'INPS, circolare n.134 del 30/12/2026 (valore provvisorio)'
 		},
 		{
 			voce: 'Coefficienti di trasformazione',
-			valore: 'biennio 2025-2026 (es. 5,608% a 67 anni)',
-			fonte: 'Decreto Direttoriale Ministero del Lavoro/MEF del 20/11/2024'
+			valore: `biennio 2027-2028 (es. ${(getTransformationCoefficient(67) * 100).toLocaleString('it-IT', { minimumFractionDigits: 3 })}% a 67 anni)`,
+			fonte: 'Decreto Direttoriale Ministero del Lavoro/MEF del 16/10/2026'
 		},
 		{
 			voce: 'Fondo pensione',
@@ -85,7 +101,8 @@
 		},
 		{
 			voce: 'Titoli di Stato italiani (BTP ~10 anni)',
-			valore: '1970-2020 rendimento totale MISURATO (JST bond_tr, Italia; anni \'80 titoli a 3-5 anni) · 2021 stima da yield e duration · 2022-2025 proxy ETF BTP 10Y + TER',
+			valore:
+				"1970-2020 rendimento totale MISURATO (JST bond_tr, Italia; anni '80 titoli a 3-5 anni) · 2021 stima da yield e duration · 2022-2025 proxy ETF BTP 10Y + TER",
 			fonte:
 				'Jordà-Schularick-Taylor Macrohistory Database R6 (CC BY-NC-SA 4.0); Jordà et al. (2019), QJE 134(3); justETF (LU1598691217)'
 		},
@@ -98,7 +115,8 @@
 		{
 			voce: 'Serie storiche Monte Carlo (preset IT ex-USA)',
 			valore: `tutto in lire/EUR: MSCI World ex-USA (net) e oro convertiti da USD coi cambi storici, BTP ~10 anni, inflazione ISTAT · finestra azioni+BTP ${winIT}`,
-			fonte: 'MSCI (total return net USD; 2024-2025 factsheet 30/10/2026); inflazione World Bank FP.CPI.TOTL.ZG / ISTAT NIC (2024 +1,0%, 2025 +1,5%); oro: Damodaran'
+			fonte:
+				'MSCI (total return net USD; 2024-2025 factsheet 30/10/2026); inflazione World Bank FP.CPI.TOTL.ZG / ISTAT NIC (2024 +1,0%, 2025 +1,5%); oro: Damodaran'
 		},
 		{
 			voce: 'Cambi storici (conversione USD → EUR)',
@@ -135,9 +153,9 @@
 </p>
 
 <Alert color="blue" class="mb-6">
-	<span class="font-medium">Aggiornato a giugno 2026.</span> I valori sono allineati al motore di
-	calcolo (preset «Normativa 2026»). Le aliquote possono cambiare: verifica sempre presso le fonti
-	ufficiali. Strumento educativo, <strong>non è consulenza finanziaria</strong>.
+	<span class="font-medium">Aggiornato al 31 dicembre 2026.</span> I valori sono allineati al motore
+	di calcolo (preset «Normativa 2027»). Le aliquote possono cambiare: verifica sempre presso le
+	fonti ufficiali. Strumento educativo, <strong>non è consulenza finanziaria</strong>.
 </Alert>
 
 <Card class="max-w-none">
@@ -165,5 +183,5 @@
 
 <p class="mt-6 text-sm text-gray-500 dark:text-gray-400">
 	Puoi personalizzare le ipotesi (aliquote, SWR, rendimenti) nei pannelli del calcolatore: il preset
-	di default riflette la normativa 2026, ma ogni numero è modificabile e ricalcola tutto.
+	di default riflette la normativa 2027, ma ogni numero è modificabile e ricalcola tutto.
 </p>

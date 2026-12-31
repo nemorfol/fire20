@@ -23,6 +23,7 @@ import {
 	COMPUTATION_RATES,
 	DEFAULT_MONTANTE_REVALUATION,
 	capitalizeMontante,
+	contributionBase,
 	revalueMontante
 } from './inps-core';
 
@@ -156,7 +157,7 @@ describe('Coerenza pension-italy vs inps-simulator: carriera piena (nessuno stop
 		expectCoherent(r);
 		// Golden E1 (ricalcolato): prima di E1 pension-italy dava 2.617,59 e
 		// inps-simulator 2.599,91 (blocco passato rivalutato solo fino ad oggi).
-		expect(r.pensionItaly).toBeCloseTo(2974.91, 1);
+		expect(r.pensionItaly).toBeCloseTo(2925.04, 1);
 	});
 
 	it('carriera lunga giovane (31 anni, stipendio 30k, crescita 2%)', () => {
@@ -169,14 +170,10 @@ describe('Coerenza pension-italy vs inps-simulator: carriera piena (nessuno stop
 		});
 		expectCoherent(r);
 		// Golden E1: prima 3.215,76 / 3.159,26.
-		expect(r.pensionItaly).toBeCloseTo(3387.82, 1);
+		expect(r.pensionItaly).toBeCloseTo(3331.03, 1);
 	});
 
-	it('reddito alto sopra il massimale (150k): coerenti tra loro', () => {
-		// NB: nessuno dei due applica il massimale contributivo (122.295 EUR,
-		// assumptions.inps.massimale) alla base di computo: e' un limite CONDIVISO
-		// e quindi i due percorsi restano coerenti fra loro anche in questo caso
-		// (l'applicazione del cap e' l'intervento E4).
+	it('reddito alto sopra il massimale (150k): cap applicato nei due percorsi (E4)', () => {
 		const r = bothPaths({
 			birthYear: CURRENT_YEAR - 46,
 			firstEmploymentYear: CURRENT_YEAR - 21,
@@ -186,7 +183,67 @@ describe('Coerenza pension-italy vs inps-simulator: carriera piena (nessuno stop
 		});
 		expectCoherent(r);
 		// Golden E1: prima 10.545,39 / 10.487,87.
-		expect(r.pensionItaly).toBeCloseTo(12130.82, 1);
+		// Senza massimale erano 11.927,48 euro/mese. Ora la base di ogni anno e'
+		// min(stipendio, massimale indicizzato al 2%): forma chiusa indipendente.
+		let montante = 0;
+		for (let y = CURRENT_YEAR - 21; y < CURRENT_YEAR + 21; y++) {
+			const salary = 150000 * 1.01 ** (y - CURRENT_YEAR);
+			const cap = 126209 * 1.02 ** (y - 2027);
+			montante = montante * 1.015 + Math.min(salary, cap) * 0.33;
+		}
+		expect(r.pensionItaly).toBeCloseTo((montante * 0.05514) / 13, 1);
+		expect(r.pensionItaly).toBeLessThan(11927.48);
+	});
+});
+
+describe('Massimale contributivo nel montante (E4, art. 2 c. 18 L. 335/1995)', () => {
+	it('si applica solo a chi si e iscritto dal 1996', () => {
+		expect(contributionBase(200000, 2027, 1996)).toBe(126209);
+		expect(contributionBase(200000, 2027, 1995)).toBe(200000);
+		expect(contributionBase(50000, 2027, 2010)).toBe(50000);
+	});
+	it('e indicizzato ai prezzi', () => {
+		expect(contributionBase(1e6, 2037, 2010, 0.02)).toBeCloseTo(126209 * 1.02 ** 10, 4);
+	});
+});
+
+describe('Accesso alla pensione nel simulatore INPS', () => {
+	const base: INPSSimulatorParams = {
+		birthYear: CURRENT_YEAR - 40,
+		gender: 'M',
+		firstEmploymentYear: CURRENT_YEAR - 15,
+		currentGrossSalary: 35000,
+		salaryGrowthRate: 1,
+		contractType: 'dipendente',
+		partTime: false,
+		partTimePercentage: 100,
+		existingContributionYears: 15,
+		existingMontante: 0
+	};
+
+	it('chi smette presto non esce a 64 anni: gli anni di contributi si fermano', () => {
+		// FIRE a 42: 17 anni di contributi, sotto i 20 di vecchiaia e contributiva
+		const r = simulateINPSPension({ ...base, contributionEndAge: 42 });
+		expect(r.totalContributionYears).toBe(17);
+		expect(r.access.channel).toBe('vecchiaia-contributiva');
+		expect(r.earliestRetirementAge).toBe(72); // 71 anni e 3 mesi
+		expect(r.pensionAtAge.some((p) => p.age === 72)).toBe(true);
+	});
+
+	it('20 anni di contributi ma importo sotto soglia: slitta e dice perche', () => {
+		const r = simulateINPSPension({ ...base, contributionEndAge: 47 });
+		expect(r.access.channel).toBe('vecchiaia');
+		expect(r.access.blockedByAmount?.age).toBe(65);
+		expect(r.access.blockedByAmount!.monthlyPension).toBeLessThan(
+			r.access.blockedByAmount!.threshold
+		);
+	});
+
+	it('i gap di carriera futuri riducono gli anni maturati', () => {
+		const gap = { fromYear: CURRENT_YEAR + 5, toYear: CURRENT_YEAR + 8, reason: 'x' };
+		const con = simulateINPSPension({ ...base, careerGaps: [gap] });
+		const senza = simulateINPSPension(base);
+		expect(con.earliestRetirementAge).toBeGreaterThanOrEqual(senza.earliestRetirementAge);
 	});
 });
 
@@ -208,7 +265,7 @@ describe('Coerenza nello scenario stop contributi all eta FIRE (#37) — consoli
 		// Golden E1 (ricalcolato): prima pension-italy 1.686,78 (montante congelato
 		// nel gap) e inps-simulator 2.163,22 (doppia rivalutazione dei contributi
 		// futuri). Il modello corretto sta in mezzo.
-		expect(r.pensionItaly).toBeCloseTo(2108.06, 1);
+		expect(r.pensionItaly).toBeCloseTo(2072.73, 1);
 	});
 
 	it('lo stop riduce comunque la pensione rispetto alla carriera piena', () => {

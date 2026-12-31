@@ -286,7 +286,7 @@
 	<!-- Card per ogni strategia -->
 	<div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
 		{#each results as result}
-			{@const isBest = bestStrategy()?.strategy === result.strategy}
+			{const isBest = $derived(bestStrategy()?.strategy === result.strategy)}
 			<Card
 				class="cursor-pointer transition-all hover:shadow-lg {selectedStrategy === result.strategy
 					? 'ring-primary-500 ring-2'

@@ -9,9 +9,11 @@
  * rivalutazione e assegno sociale, con il rischio che divergessero nel tempo.
  *
  * NB: i coefficienti di trasformazione restano centralizzati in
- * `assumptions.ts` (`TRANSFORMATION_COEFFICIENTS_2025_2026`, DM 20/11/2024) e
+ * `assumptions.ts` (`getTransformationTable`, per anno di decorrenza) e
  * vengono importati direttamente da la'; qui gestiamo solo montante e aliquote.
  */
+
+import { DEFAULT_ASSUMPTIONS } from './assumptions.js';
 
 /**
  * Tasso medio annuo di rivalutazione (capitalizzazione) del montante
@@ -45,10 +47,39 @@ export const COMPUTATION_RATES: Record<ContractType, number> = {
 };
 
 /**
- * Assegno sociale mensile 2026, usato per il requisito d'importo della
- * pensione anticipata contributiva (>= 3x l'assegno sociale).
+ * Inflazione attesa con cui si proiettano gli importi di legge indicizzati ai
+ * prezzi (massimale contributivo, assegno sociale), se il chiamante non la passa.
  */
-export const SOCIAL_ALLOWANCE_MONTHLY_2026 = 534.41;
+export const DEFAULT_THRESHOLD_INFLATION = 0.02;
+
+/** Primo anno di iscrizione da cui si e' interamente nel sistema contributivo. */
+export const FULL_CONTRIBUTIVE_FROM = 1996;
+
+/** Proietta all'anno dato un importo di legge fissato per l'anno del preset. */
+export function indexToYear(
+	amount: number,
+	year: number,
+	inflation: number = DEFAULT_THRESHOLD_INFLATION
+): number {
+	return amount * Math.pow(1 + inflation, year - DEFAULT_ASSUMPTIONS.year);
+}
+
+/**
+ * Retribuzione su cui si accreditano i contributi (intervento E4). Per chi si e'
+ * iscritto dal 1996 c'e' il massimale (art. 2 c. 18 L. 335/1995): sulla parte
+ * eccedente non si versa e quindi il montante non cresce. Il massimale e'
+ * rivalutato ogni anno sull'indice ISTAT dei prezzi: lo si indicizza
+ * all'inflazione attesa, anche all'indietro per gli anni ricostruiti.
+ */
+export function contributionBase(
+	salary: number,
+	year: number,
+	firstContributionYear: number,
+	inflation: number = DEFAULT_THRESHOLD_INFLATION
+): number {
+	if (firstContributionYear < FULL_CONTRIBUTIVE_FROM) return salary;
+	return Math.min(salary, indexToYear(DEFAULT_ASSUMPTIONS.inps.massimale, year, inflation));
+}
 
 /**
  * Capitalizza un importo (contributo o montante) per `years` anni al tasso di

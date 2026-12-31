@@ -137,8 +137,8 @@
 				</TableBodyRow>
 				<!-- Benchmark rows -->
 				{#each fireBenchmarks as b}
-					{@const savingsComp = compareValue(userSavingsRate * 100, b.avgSavingsRate)}
-					{@const yearsComp = compareValue(userYearsToFire, b.avgYearsToFire, true)}
+					{const savingsComp = $derived(compareValue(userSavingsRate * 100, b.avgSavingsRate))}
+					{const yearsComp = $derived(compareValue(userYearsToFire, b.avgYearsToFire, true))}
 					<TableBodyRow>
 						<TableBodyCell>
 							<div>

@@ -17,6 +17,9 @@ sua riga nella sezione «Non rilasciato».
 
 ### Aggiunto
 
+- **Normativa 2027** come preset predefinito (L. 242/2026, Bilancio 2027): il 33% fino a 55.000 € si
+  applica solo al 2027, dal 2028 torna la soglia di 50.000 €. Massimale INPS 126.209 € e prima
+  fascia 58.023,58 € (circ. INPS 134/2026, provvisori). «Normativa 2026» resta selezionabile.
 - **Preset «MSCI World in EUR, pesi storici»** (nuovo default del Monte Carlo storico): l'indice
   MSCI World vero (gross, 1970-2025), pesato per capitalizzazione e quindi con il peso USA storico
   di ogni anno, convertito in lire/EUR. Elimina il look-ahead del peso USA fisso. Il mix a peso
@@ -32,6 +35,29 @@ sua riga nella sezione «Non rilasciato».
 
 ### Corretto
 
+- **Coefficienti INPS 2027-2028** (decreto del 16/10/2026): a 67 anni 5,514% invece di 5,608%. La
+  tabella dipende dall'anno di decorrenza; le pensioni stimate calano di circa l'1,2-2%.
+- **Import estratto conto INPS**: usava ancora il 5,723% di un vecchio biennio; ora la fonte unica.
+- **Assegno sociale**: 563,72 €/mese (2027) invece di 534,41 €, che era un importo superato. Cambia la
+  soglia per il 100% in capitale del fondo pensione e quella per la pensione a 64 anni.
+- **Pensione anticipata contributiva**: 64 anni e 1 mese nel 2027, 64 e 3 mesi dal 2028 (circ. INPS
+  28/2026). Con l'arrotondamento all'anno intero la stima passa da 64 a 65 anni.
+- **Eta' di accesso alla pensione INPS**: verificati anni di contributi effettivi (fermi allo stop FIRE)
+  e importo minimo (3 volte l'assegno sociale a 64 anni, 3,2 dal 2030; 1 volta per la vecchiaia), con
+  il canale a 71 anni e 5 di contributi. Prima si dava per raggiunta l'uscita a 64 anni anche con
+  meno di 20 anni versati. Un avviso spiega perche' la decorrenza slitta.
+- **Massimale contributivo nel montante** (E4) per gli iscritti dal 1996, indicizzato all'inflazione:
+  le pensioni stimate calano per i redditi sopra circa 126.000 €.
+- **Pensione del coniuge**: tassata come pensione (detrazione art. 13 co. 3 TUIR) e non come
+  stipendio. Il netto del coniuge pensionato scende: 1.200 €/mese lordi danno 13.131 € l'anno
+  invece di 13.953 €.
+- **Riscatto laurea**: costo agevolato 2026 di 6.206,64 €/anno (era 5.776 € in una pagina e circa
+  6.077 € in un'altra); il montante cresce dell'onere versato e non del 33% dello stipendio; onere
+  deducibile per scaglione invece di uno sconto fisso del 50%. Le stime diventano meno favorevoli.
+- **Ottimizzatore contributi**: il TFR non consuma piu' il plafond deducibile e non genera risparmio
+  IRPEF; risparmio calcolato sull'imponibile al netto dei contributi INPS.
+- **Pensione netta** (Profilo e pagina Pensione): applicata la detrazione per redditi da pensione
+  (art. 13 co. 3 TUIR) e aliquote dalla fonte unica. I netti aumentano per le pensioni sotto 50.000 €.
 - Inflazione Italia 2024: 0,98% (World Bank; ISTAT NIC +1,0%) invece del 2,4% errato.
 - S&P 500, Treasury 10y e oro riallineati per intero a Damodaran (histretSP del 5/1/2026); oro ora
   dalla stessa fonte. Tutte le serie estese al 2025 (cambio EUR/USD dicembre 2025 1,1710, CPI USA
@@ -122,6 +148,7 @@ sua riga nella sezione «Non rilasciato».
   fondo. Le ipotesi sono prudenziali: ritenuta del 15% sull'intera rata, nessun risparmio IRPEF sui
   contributi dedotti, 5 anni di adesione dati per maturati. **Le stime cambiano**: con un fondo
   pensione consistente il FIRE può risultare più tardi di prima.
+
 - **Dashboard, Stress test e Scenari partono dal patrimonio liquido**: prima usavano il patrimonio
   totale, che includeva anche immobili e TFR. Ora sono coerenti con il calcolatore.
 - **Capitale della prestazione al 50%**: il simulatore di erogazione (pagina Fondo pensione)

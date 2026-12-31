@@ -44,7 +44,7 @@
 		blendedCapitalGainsRate,
 		type WithdrawalPlan
 	} from '$lib/engine/tax-italy';
-	import { DEFAULT_2026, getPreset, type AssumptionSet } from '$lib/engine/assumptions';
+	import { DEFAULT_ASSUMPTIONS, getPreset, type AssumptionSet } from '$lib/engine/assumptions';
 
 	import FireHero from '$lib/components/calcolatore/FireHero.svelte';
 	import AssumptionsPanel from '$lib/components/shared/AssumptionsPanel.svelte';
@@ -84,8 +84,8 @@
 	let wiOtherIncome = $state(0);
 	let wiOtherIncomeEndAge = $state(90);
 
-	// Set ipotesi fiscali attivo (default 2026, il profilo puo' suggerire altro via assumptionsId)
-	let assumptions = $state<AssumptionSet>(DEFAULT_2026);
+	// Set ipotesi fiscali attivo (default 2027, il profilo puo' suggerire altro via assumptionsId)
+	let assumptions = $state<AssumptionSet>(DEFAULT_ASSUMPTIONS);
 
 	// Profile defaults for reset & change detection
 	let wiDefaults = $state({

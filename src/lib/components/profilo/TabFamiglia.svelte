@@ -152,8 +152,10 @@
 
 		<div class="space-y-3">
 			{#each children as child, index (index)}
-				{@const age = childAge(child)}
-				{@const hasUni = child.universityStartAge !== undefined && (child.universityYears ?? 0) > 0}
+				{const age = $derived(childAge(child))}
+				{const hasUni = $derived(
+					child.universityStartAge !== undefined && (child.universityYears ?? 0) > 0
+				)}
 				<Card class="max-w-none">
 					<div class="mb-3 flex items-center justify-between">
 						<div class="flex items-center gap-2">

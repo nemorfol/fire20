@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PensionAccessNote from '$lib/components/pensione/PensionAccessNote.svelte';
 	import { onMount } from 'svelte';
 	import {
 		Heading,
@@ -256,6 +257,10 @@
 	</Card>
 
 	{#if result}
+		<div class="mb-6">
+			<PensionAccessNote access={result.access} targetAge={targetRetirementAge} />
+		</div>
+
 		<!-- Chart eta -->
 		<div class="mb-6">
 			<PensionByAgeChart pensionAtAge={result.pensionAtAge} {fireMonthlyExpenses} />

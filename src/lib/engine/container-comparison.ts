@@ -13,6 +13,7 @@
  * coerenza con il resto dell'app.
  */
 
+import { DEFAULT_ASSUMPTIONS } from './assumptions';
 import { calculateCapitalGainsTax, calculatePensionFundTax } from './tax-italy';
 
 /** Parametri di input per il confronto tra contenitori fiscali */
@@ -139,7 +140,7 @@ function buildPensionFundResult(input: ContainerInput): ContainerResult {
 	const contributionsTotal = annualContrib * input.years;
 
 	// Beneficio da deduzione IRPEF, limitato a 5.300€/anno
-	const deductibleAnnual = Math.min(annualContrib, 5300);
+	const deductibleAnnual = Math.min(annualContrib, DEFAULT_ASSUMPTIONS.pensionFund.maxDeduction);
 	const annualBenefit = deductibleAnnual * input.marginalIRPEF;
 	const taxBenefitDeduction = annualBenefit * input.years;
 

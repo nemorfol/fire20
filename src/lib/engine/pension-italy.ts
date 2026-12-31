@@ -2,17 +2,24 @@
  * Sistema pensionistico italiano (INPS) per la pianificazione FIRE.
  * Implementa il metodo contributivo e i requisiti di accesso alla pensione.
  */
-import { getTransformationCoefficient } from './assumptions.js';
+import {
+	getTransformationCoefficient,
+	getTransformationTable,
+	SOCIAL_ALLOWANCE_MONTHLY
+} from './assumptions.js';
 import {
 	COMPUTATION_RATES,
 	DEFAULT_MONTANTE_REVALUATION,
-	SOCIAL_ALLOWANCE_MONTHLY_2026,
-	capitalizeMontante
+	capitalizeMontante,
+	contributionBase,
+	DEFAULT_THRESHOLD_INFLATION,
+	FULL_CONTRIBUTIVE_FROM,
+	indexToYear
 } from './inps-core.js';
 
 // Re-export per retrocompatibilita': altri moduli (es. pension-fund.ts)
 // importano getTransformationCoefficient da qui. La fonte unica e' ora
-// assumptions.ts (coefficienti 2025-2026, DM 20/11/2024).
+// assumptions.ts (tabella per anno di decorrenza).
 export { getTransformationCoefficient };
 
 /** Parametri per il calcolo della pensione contributiva */
@@ -27,8 +34,13 @@ export interface ContributivePensionParams {
 	currentAge: number;
 	/** Età di pensionamento prevista */
 	retirementAge: number;
-	/** Tasso di inflazione medio annuale */
+	/** Tasso di inflazione medio annuale (indicizza il massimale contributivo) */
 	inflationRate: number;
+	/**
+	 * Anno del primo contributo: dal 1996 si applica il massimale. Default: anno
+	 * corrente meno gli anni di contribuzione maturati.
+	 */
+	firstContributionYear?: number;
 	/** Tasso di rivalutazione del montante (media PIL nominale, default 1.5%) */
 	montanteRevaluationRate?: number;
 	/**
@@ -59,6 +71,8 @@ export interface PensionRequirements {
 	oldAge: {
 		age: number;
 		minContributionYears: number;
+		/** Importo minimo in multipli dell'assegno sociale (solo contributivi puri) */
+		minPensionMultiple: number;
 		description: string;
 	};
 	/** Pensione anticipata (basata sugli anni di contributi) */
@@ -75,6 +89,12 @@ export interface PensionRequirements {
 		minContributionYears: number;
 		minPensionMultiple: number;
 		socialAllowanceMonthly: number;
+		description: string;
+	};
+	/** Vecchiaia contributiva: nessun requisito d'importo, solo contributivi puri */
+	oldAgeContributive: {
+		age: number;
+		minContributionYears: number;
 		description: string;
 	};
 }
@@ -111,7 +131,8 @@ export function calculateContributivePension(
 		retirementAge,
 		inflationRate,
 		montanteRevaluationRate = DEFAULT_MONTANTE_REVALUATION,
-		contributionEndAge
+		contributionEndAge,
+		firstContributionYear
 	} = params;
 
 	if (currentSalary <= 0 || retirementAge <= currentAge) {
@@ -137,6 +158,8 @@ export function calculateContributivePension(
 	// Semplificazione: stipendio passato ricostruito deflazionando quello attuale
 	// con il tasso di crescita.
 	const contribEndAge = Math.min(contributionEndAge ?? retirementAge, retirementAge);
+	const currentYear = new Date().getFullYear();
+	const firstYear = firstContributionYear ?? currentYear - safeContribYears;
 	let lastSalary = currentSalary;
 	const montante = capitalizeMontante({
 		startYear: currentAge - safeContribYears,
@@ -151,12 +174,17 @@ export function calculateContributivePension(
 					? currentSalary * Math.pow(1 + salaryGrowthRate, age - currentAge)
 					: currentSalary / Math.pow(1 + salaryGrowthRate, currentAge - age);
 			lastSalary = salaryAtAge;
-			return salaryAtAge * CONTRIBUTION_RATE;
+			const year = currentYear + age - currentAge;
+			return contributionBase(salaryAtAge, year, firstYear, inflationRate) * CONTRIBUTION_RATE;
 		}
 	});
 
-	// Coefficiente di trasformazione
-	const coefficient = getTransformationCoefficient(retirementAge);
+	// Coefficiente di trasformazione dell'anno di decorrenza
+	const retirementYear = currentYear + Math.floor(retirementAge - currentAge);
+	const coefficient = getTransformationCoefficient(
+		retirementAge,
+		getTransformationTable(retirementYear)
+	);
 
 	// Pensione annuale lorda
 	const annualPension = montante * coefficient;
@@ -222,6 +250,8 @@ export function getPensionRequirements(referenceYear: number = 2026): PensionReq
 	const oldAgeMonths = 67 * 12 + adj;
 	const earlyMenMonths = 42 * 12 + 10 + adj;
 	const earlyWomenMonths = 41 * 12 + 10 + adj;
+	// Art. 24 c. 11 DL 201/2011: 3,0 volte l'assegno sociale, 3,2 dal 1/1/2030
+	const contributiveMultiple = referenceYear >= 2030 ? 3.2 : 3;
 	const fmt = (m: number) => {
 		const y = Math.floor(m / 12);
 		const mm = m % 12;
@@ -232,6 +262,7 @@ export function getPensionRequirements(referenceYear: number = 2026): PensionReq
 		oldAge: {
 			age: oldAgeMonths / 12,
 			minContributionYears: 20,
+			minPensionMultiple: 1,
 			description: `Pensione di vecchiaia: ${fmt(oldAgeMonths)} di età con almeno 20 anni di contributi`
 		},
 		early: {
@@ -242,63 +273,147 @@ export function getPensionRequirements(referenceYear: number = 2026): PensionReq
 			description: `Pensione anticipata: ${fmt(earlyMenMonths)} di contributi (uomini) o ${fmt(earlyWomenMonths)} (donne), indipendentemente dall'età`
 		},
 		earlyContributive: {
-			age: 64,
-			minContributionYears: 20,
-			minPensionMultiple: 3,
-			socialAllowanceMonthly: SOCIAL_ALLOWANCE_MONTHLY_2026,
-			description:
-				"Pensione anticipata contributiva: 64 anni, 20 anni di contributi, pensione >= 3 volte l'assegno sociale (534,41 €/mese nel 2026)"
+			// Anche questo canale segue la speranza di vita (circ. INPS 28/2026):
+			// 64a 1m + 20a 1m nel 2027, 64a 3m + 20a 3m dal 2028
+			age: 64 + adj / 12,
+			minContributionYears: 20 + adj / 12,
+			minPensionMultiple: contributiveMultiple,
+			socialAllowanceMonthly: SOCIAL_ALLOWANCE_MONTHLY,
+			description: `Pensione anticipata contributiva: ${fmt(64 * 12 + adj)} di età, ${fmt(20 * 12 + adj)} di contributi, pensione >= ${contributiveMultiple.toLocaleString('it-IT')} volte l'assegno sociale (${SOCIAL_ALLOWANCE_MONTHLY.toLocaleString('it-IT')} €/mese)`
+		},
+		oldAgeContributive: {
+			age: 71 + adj / 12,
+			minContributionYears: 5,
+			description: `Vecchiaia contributiva: ${fmt(71 * 12 + adj)} di età con almeno 5 anni di contributi effettivi, senza importo minimo`
 		}
 	};
 }
 
+/** Canale con cui si raggiunge la pensione. */
+export type PensionChannel =
+	'vecchiaia' | 'anticipata' | 'anticipata-contributiva' | 'vecchiaia-contributiva' | 'nessuno';
+
+/** Etichette per la UI. */
+export const PENSION_CHANNEL_LABELS: Record<PensionChannel, string> = {
+	vecchiaia: 'Pensione di vecchiaia',
+	anticipata: 'Pensione anticipata',
+	'anticipata-contributiva': 'Pensione anticipata contributiva',
+	'vecchiaia-contributiva': 'Vecchiaia contributiva (5 anni di contributi)',
+	nessuno: 'Meno di 5 anni di contributi: nessuna pensione INPS'
+};
+
+/** Esito della verifica dei requisiti di accesso. */
+export interface PensionAccess {
+	/** Prima eta' intera in cui un canale e' aperto (72 se nessuno lo e') */
+	age: number;
+	channel: PensionChannel;
+	/**
+	 * Prima eta' in cui eta' e anni bastavano ma l'importo no: spiega perche' la
+	 * pensione slitta. Assente se l'importo non e' mai stato il vincolo.
+	 */
+	blockedByAmount?: { age: number; monthlyPension: number; threshold: number };
+}
+
 /**
- * Stima l'età di accesso alla pensione INPS basandosi su anno di nascita,
- * inizio contribuzione e genere.
+ * Trova la prima eta' intera di accesso alla pensione INPS verificando, anno per
+ * anno, TUTTI i requisiti di ogni canale: eta', anni di contributi maturati a
+ * quell'eta' (quindi fermi se si smette di versare) e importo minimo.
  *
- * Verifica i tre canali e restituisce l'età più bassa raggiungibile.
+ * Fonti: art. 24 c. 6-7 e 10-11 DL 201/2011; circolare INPS 28/2026. Per i
+ * contributivi puri: vecchiaia con pensione >= 1 volta l'assegno sociale;
+ * anticipata a 64 anni con >= 3,0 volte (3,2 dal 2030); altrimenti vecchiaia a
+ * 71 anni con 5 anni di contributi, senza importo minimo (tutte le eta' piu'
+ * l'adeguamento alla speranza di vita).
  *
- * @param birthYear - Anno di nascita
- * @param contributionStartAge - Età di inizio contribuzione
- * @param gender - Genere ('M' | 'F')
- * @returns Età stimata di accesso alla pensione
+ * Non modellati: soglia ridotta per le madri (2,8/2,6), finestre di 3 mesi, tetto
+ * di 5 volte il minimo fino alla vecchiaia, deroghe per lavori gravosi.
  */
-export function estimatePensionAge(
+export function findEarliestPension(options: {
+	birthYear: number;
+	gender: 'M' | 'F';
+	/** true se il primo contributo e' dal 1996 in poi */
+	fullContributive: boolean;
+	/** Eta' da cui cercare (es. eta' attuale) */
+	fromAge?: number;
+	/** Anni di contributi maturati alla data in cui si compie l'eta' */
+	contributionYearsAt: (age: number) => number;
+	/** Pensione lorda mensile a quell'eta'; se omessa l'importo non e' verificato */
+	monthlyPensionAt?: (age: number) => number;
+	inflationRate?: number;
+}): PensionAccess {
+	const {
+		birthYear,
+		gender,
+		fullContributive,
+		contributionYearsAt,
+		monthlyPensionAt,
+		inflationRate = DEFAULT_THRESHOLD_INFLATION
+	} = options;
+	const from = Math.max(50, Math.ceil(options.fromAge ?? 50));
+	const EPS = 1e-9;
+	let blockedByAmount: PensionAccess['blockedByAmount'];
+
+	for (let age = from; age <= Math.max(72, from); age++) {
+		const year = birthYear + age;
+		const req = getPensionRequirements(year);
+		const years = contributionYearsAt(age) + EPS;
+		const meets = (r: { age: number; minContributionYears: number }) =>
+			age + EPS >= r.age && years >= r.minContributionYears;
+		const amountOk = (multiple: number) => {
+			if (!fullContributive || !monthlyPensionAt) return true;
+			const monthlyPension = monthlyPensionAt(age);
+			const threshold = multiple * indexToYear(SOCIAL_ALLOWANCE_MONTHLY, year, inflationRate);
+			if (monthlyPension >= threshold) return true;
+			blockedByAmount ??= { age, monthlyPension, threshold };
+			return false;
+		};
+		const found = (channel: PensionChannel): PensionAccess => ({ age, channel, blockedByAmount });
+
+		const earlyMonths =
+			gender === 'M'
+				? req.early.menYears * 12 + req.early.menMonths
+				: req.early.womenYears * 12 + req.early.womenMonths;
+		if (years >= earlyMonths / 12) return found('anticipata');
+		if (meets(req.oldAge) && amountOk(req.oldAge.minPensionMultiple)) return found('vecchiaia');
+		if (
+			fullContributive &&
+			meets(req.earlyContributive) &&
+			amountOk(req.earlyContributive.minPensionMultiple)
+		) {
+			return found('anticipata-contributiva');
+		}
+		if (fullContributive && meets(req.oldAgeContributive)) return found('vecchiaia-contributiva');
+	}
+	return { age: Math.max(72, from), channel: 'nessuno', blockedByAmount };
+}
+
+/**
+ * Stima l'accesso alla pensione INPS da anno di nascita, inizio contribuzione e
+ * genere, con carriera continua fino alla pensione o a `contributionEndAge`.
+ */
+export function estimatePensionAccess(
 	birthYear: number,
 	contributionStartAge: number,
-	gender: 'M' | 'F'
-): number {
-	// L'adeguamento alla speranza di vita dipende dall'anno di decorrenza:
-	// approssimiamo con l'anno in cui si compiono i 67 (canale vecchiaia).
-	const referenceYear = birthYear + 67;
-	const requirements = getPensionRequirements(referenceYear);
+	gender: 'M' | 'F',
+	options: {
+		/** Eta' di fine lavoro/FIRE: da li' gli anni di contributi non crescono */
+		contributionEndAge?: number;
+		monthlyPensionAt?: (age: number) => number;
+		inflationRate?: number;
+	} = {}
+): PensionAccess {
+	const end = options.contributionEndAge ?? Infinity;
+	return findEarliestPension({
+		birthYear,
+		gender,
+		fullContributive: birthYear + contributionStartAge >= FULL_CONTRIBUTIVE_FROM,
+		contributionYearsAt: (age) => Math.max(0, Math.min(age, end) - contributionStartAge),
+		monthlyPensionAt: options.monthlyPensionAt,
+		inflationRate: options.inflationRate
+	});
+}
 
-	// Canale 1: Pensione di vecchiaia (67 anni + adeguamento, con 20 anni di contributi)
-	const oldAgeThreshold = requirements.oldAge.age;
-	const contributionYearsAtOldAge = oldAgeThreshold - contributionStartAge;
-	const oldAgeEligible = contributionYearsAtOldAge >= requirements.oldAge.minContributionYears;
-	const oldAgeAge = oldAgeEligible ? oldAgeThreshold : Infinity;
-
-	// Canale 2: Pensione anticipata (42a 10m uomini, 41a 10m donne)
-	const requiredMonths =
-		gender === 'M'
-			? requirements.early.menYears * 12 + requirements.early.menMonths
-			: requirements.early.womenYears * 12 + requirements.early.womenMonths;
-	const earlyAge = contributionStartAge + requiredMonths / 12;
-
-	// Canale 3: Pensione anticipata contributiva (64 anni, 20 anni contributi)
-	// Solo per contribuenti interamente contributivi (dal 1996 in poi)
-	const isFullContributive = birthYear + contributionStartAge >= 1996;
-	const contributionYearsAt64 = 64 - contributionStartAge;
-	const earlyContributiveAge =
-		isFullContributive &&
-		contributionYearsAt64 >= requirements.earlyContributive.minContributionYears
-			? 64
-			: Infinity;
-
-	// Restituisci l'età minima tra i canali disponibili
-	const minAge = Math.min(oldAgeAge, earlyAge, earlyContributiveAge);
-
-	// Se nessun canale è raggiungibile, restituisci l'età di vecchiaia (adeguata)
-	return minAge === Infinity ? Math.ceil(oldAgeThreshold) : Math.ceil(minAge);
+/** Come `estimatePensionAccess`, ma restituisce solo l'eta'. */
+export function estimatePensionAge(...args: Parameters<typeof estimatePensionAccess>): number {
+	return estimatePensionAccess(...args).age;
 }

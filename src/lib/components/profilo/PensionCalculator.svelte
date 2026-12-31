@@ -1,14 +1,18 @@
 <script lang="ts">
 	import { Card, Heading, Label, Input, Select, Badge, Alert, Toggle } from 'flowbite-svelte';
 	import { InfoCircleSolid } from 'flowbite-svelte-icons';
+	import PensionAccessNote from '$lib/components/pensione/PensionAccessNote.svelte';
 	import CurrencyInput from '$lib/components/shared/CurrencyInput.svelte';
 	import PercentInput from '$lib/components/shared/PercentInput.svelte';
 	import {
 		calculateContributivePension,
-		estimatePensionAge,
+		estimatePensionAccess,
+		getPensionRequirements,
+		PENSION_CHANNEL_LABELS,
 		calculatePensionGap,
 		type ContributivePensionResult
 	} from '$lib/engine/pension-italy';
+	import { calculateNetPension } from '$lib/engine/tax-italy';
 	import { formatCurrency, formatPercent } from '$lib/utils/format';
 	import { t } from '$lib/i18n/store.svelte';
 
@@ -39,19 +43,33 @@
 	let contributionStartAge = $derived(contributionStartYear - birthYear);
 	let contributionRate = $derived(workerType === 'dipendente' ? 0.33 : 0.2623);
 
-	let estimatedPensionAge = $derived(estimatePensionAge(birthYear, contributionStartAge, gender));
+	// Eta', anni di contributi (fermi al FIRE se richiesto) e importo minimo
+	let pensionAccess = $derived(
+		estimatePensionAccess(birthYear, contributionStartAge, gender, {
+			contributionEndAge: stopContributionsAtFire ? retirementAge : undefined,
+			monthlyPensionAt: (age) =>
+				computePension(stopContributionsAtFire ? retirementAge : undefined, age).monthlyPension *
+				(contributionRate / 0.33)
+		})
+	);
+	let estimatedPensionAge = $derived(pensionAccess.age);
+	let requirements = $derived(getPensionRequirements(birthYear + 67));
 	// #37: i contributi si fermano all'età FIRE solo se questa precede la pensione.
 	let willStopContributions = $derived(
 		stopContributionsAtFire && retirementAge < estimatedPensionAge
 	);
 
-	function computePension(contribEnd: number | undefined): ContributivePensionResult {
+	function computePension(
+		contribEnd: number | undefined,
+		pensionAge: number = estimatedPensionAge
+	): ContributivePensionResult {
 		return calculateContributivePension({
 			currentSalary,
 			salaryGrowthRate: salaryGrowthRate / 100,
 			currentContributionYears: contributionYears,
 			currentAge,
-			retirementAge: estimatedPensionAge,
+			retirementAge: pensionAge,
+			firstContributionYear: contributionStartYear,
 			inflationRate: 0.02,
 			montanteRevaluationRate: 0.015,
 			contributionEndAge: contribEnd
@@ -78,26 +96,13 @@
 		};
 	});
 
-	// Net pension estimate (rough: apply IRPEF-like brackets)
-	let netMonthlyPension = $derived.by(() => {
-		const grossAnnual = adjustedResult.annualPension;
-		// Scaglioni IRPEF 2026: 23% <=28k, 33% 28-50k (taglio L. Bilancio 2026), 43% >50k
-		let tax = 0;
-		if (grossAnnual <= 28000) {
-			tax = grossAnnual * 0.23;
-		} else if (grossAnnual <= 50000) {
-			tax = 28000 * 0.23 + (grossAnnual - 28000) * 0.33;
-		} else {
-			tax = 28000 * 0.23 + 22000 * 0.33 + (grossAnnual - 50000) * 0.43;
-		}
-		// Regional/municipal addizionali ~2%
-		tax += grossAnnual * 0.02;
-		const netAnnual = grossAnnual - tax;
-		return Math.round((netAnnual / 13) * 100) / 100;
-	});
+	// Netto stimato: IRPEF con detrazione pensionati + addizionali (tax-italy.ts)
+	let netMonthlyPension = $derived(
+		Math.round((calculateNetPension(adjustedResult.annualPension) / 13) * 100) / 100
+	);
 
-	let earlyRetirementAge = $derived(estimatePensionAge(birthYear, contributionStartAge, gender));
-	let oldAgeRetirementAge = $derived(67);
+	let earlyRetirementAge = $derived(estimatedPensionAge);
+	let oldAgeRetirementAge = $derived(Math.ceil(requirements.oldAge.age));
 
 	// FIRE gap calculation
 	let fireGapYears = $derived(Math.max(0, earlyRetirementAge - retirementAge));
@@ -284,6 +289,8 @@
 				</div>
 			</div>
 
+			<PensionAccessNote access={pensionAccess} />
+
 			<!-- Pension Ages -->
 			<div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<div class="rounded-lg bg-white p-4 shadow-sm dark:bg-gray-800">
@@ -295,11 +302,7 @@
 						{t('common.years')}
 					</p>
 					<p class="text-xs text-gray-400">
-						{#if gender === 'M'}
-							42 {t('common.years')} 10 {t('common.months')} di contributi
-						{:else}
-							41 {t('common.years')} 10 {t('common.months')} di contributi
-						{/if}
+						{PENSION_CHANNEL_LABELS[pensionAccess.channel]}
 					</p>
 				</div>
 
@@ -311,7 +314,7 @@
 						{oldAgeRetirementAge}
 						{t('common.years')}
 					</p>
-					<p class="text-xs text-gray-400">20 {t('common.years')} di contributi minimi</p>
+					<p class="text-xs text-gray-400">{requirements.oldAge.description}</p>
 				</div>
 			</div>
 

@@ -480,9 +480,9 @@
 		<!-- Scenario Cards Grid -->
 		<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
 			{#each scenarios as scenario (scenario.id)}
-				{@const result = getResult(scenario.id)}
-				{@const isSelected = selectedIds.has(scenario.id)}
-				{@const isRunning = runningScenarioId === scenario.id}
+				{const result = $derived(getResult(scenario.id))}
+				{const isSelected = $derived(selectedIds.has(scenario.id))}
+				{const isRunning = $derived(runningScenarioId === scenario.id)}
 				<Card class="relative max-w-none {isSelected ? 'ring-2 ring-blue-500' : ''}">
 					<!-- Selection checkbox -->
 					<div class="absolute top-4 right-4">

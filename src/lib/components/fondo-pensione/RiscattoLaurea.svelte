@@ -25,6 +25,7 @@
 		type RiscattoLaureaParams,
 		type RiscattoLaureaResult
 	} from '$lib/engine/pension-fund';
+	import { RISCATTO_AGEVOLATO_COSTO_ANNUO } from '$lib/engine/assumptions';
 
 	let yearsToRedeem = $state(4);
 	let annualSalary = $state(35000);
@@ -53,7 +54,10 @@
 	}
 
 	const typeOptions = [
-		{ value: 'agevolato', name: 'Agevolato (5.776 EUR/anno)' },
+		{
+			value: 'agevolato',
+			name: `Agevolato (${formatCurrency(RISCATTO_AGEVOLATO_COSTO_ANNUO)}/anno)`
+		},
 		{ value: 'standard', name: 'Standard (33% dello stipendio)' }
 	];
 
@@ -64,8 +68,8 @@
 	<h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">Riscatto Laurea</h3>
 	<p class="mb-5 text-sm text-gray-500 dark:text-gray-400">
 		Il riscatto della laurea permette di "comprare" anni di contributi previdenziali corrispondenti
-		alla durata del corso di studi. Con la Legge di Bilancio 2024/2026, la deduzione fiscale e' del
-		50% del costo.
+		alla durata del corso di studi. Il costo e' interamente deducibile dal reddito: il risparmio
+		dipende dal tuo scaglione IRPEF (qui si ipotizza il pagamento in 10 anni di rate).
 	</p>
 
 	<div class="mb-6 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -88,6 +92,10 @@
 		<div>
 			<Label for="rl-contr" class="mb-1.5">Anni di contributi attuali</Label>
 			<Input id="rl-contr" type="number" bind:value={currentContributionYears} min={0} max={40} />
+		</div>
+		<div>
+			<Label for="rl-pension" class="mb-1.5">Pensione lorda attesa (EUR/mese)</Label>
+			<Input id="rl-pension" type="number" bind:value={expectedMonthlyPension} min={0} step={100} />
 		</div>
 		<div>
 			<Label for="rl-retire" class="mb-1.5">Eta' pensionamento prevista</Label>
@@ -125,7 +133,7 @@
 					<TableBodyCell>{formatCurrency(resultAgevolato.annualCost)}</TableBodyCell>
 				</TableBodyRow>
 				<TableBodyRow>
-					<TableBodyCell class="font-semibold">Deduzione fiscale (50%)</TableBodyCell>
+					<TableBodyCell class="font-semibold">Risparmio IRPEF (deduzione)</TableBodyCell>
 					<TableBodyCell class="text-blue-600 dark:text-blue-400"
 						>{formatCurrency(resultStandard.taxDeduction)}</TableBodyCell
 					>
@@ -141,12 +149,12 @@
 					>
 				</TableBodyRow>
 				<TableBodyRow>
-					<TableBodyCell class="font-semibold">Pensione aggiuntiva/mese</TableBodyCell>
+					<TableBodyCell class="font-semibold">Pensione aggiuntiva lorda/mese</TableBodyCell>
 					<TableBodyCell>{formatCurrency(resultStandard.additionalMonthlyPension)}</TableBodyCell>
 					<TableBodyCell>{formatCurrency(resultAgevolato.additionalMonthlyPension)}</TableBodyCell>
 				</TableBodyRow>
 				<TableBodyRow>
-					<TableBodyCell class="font-semibold">Anticipo pensione</TableBodyCell>
+					<TableBodyCell class="font-semibold">Anticipo pensione (massimo)</TableBodyCell>
 					<TableBodyCell>{resultStandard.earlierRetirementMonths} mesi</TableBodyCell>
 					<TableBodyCell>{resultAgevolato.earlierRetirementMonths} mesi</TableBodyCell>
 				</TableBodyRow>
@@ -172,9 +180,12 @@
 	</div>
 
 	<!-- Verdetto -->
-	{@const best =
-		resultAgevolato.netCost < resultStandard.netCost ? resultAgevolato : resultStandard}
-	{@const bestType = resultAgevolato.netCost < resultStandard.netCost ? 'agevolato' : 'standard'}
+	{const best = $derived(
+		resultAgevolato.netCost < resultStandard.netCost ? resultAgevolato : resultStandard
+	)}
+	{const bestType = $derived(
+		resultAgevolato.netCost < resultStandard.netCost ? 'agevolato' : 'standard'
+	)}
 	<Alert color={best.recommended ? 'green' : 'yellow'} class="mb-6">
 		{#snippet icon()}
 			{#if best.recommended}
@@ -199,8 +210,9 @@
 	<Alert color="blue" class="mb-6">
 		{#snippet icon()}<InfoCircleSolid class="h-5 w-5" />{/snippet}
 		<span class="font-semibold">Nota per FIRE:</span>
-		Il riscatto laurea anticipa l'accesso alla pensione di <strong>{yearsToRedeem} anni</strong>,
-		riducendo il periodo in cui devi vivere solo del portafoglio. Con {yearsToRedeem} anni in meno di
-		gap FIRE-pensione, puoi raggiungere il FIRE Number con un patrimonio inferiore.
+		Il riscatto laurea puo' anticipare l'accesso alla pensione fino a
+		<strong>{yearsToRedeem} anni</strong> (se il requisito che ti manca sono gli anni di contributi),
+		riducendo il periodo in cui devi vivere solo del portafoglio. Con meno anni di gap FIRE-pensione,
+		puoi raggiungere il FIRE Number con un patrimonio inferiore.
 	</Alert>
 {/if}

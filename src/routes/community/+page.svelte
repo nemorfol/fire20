@@ -344,12 +344,17 @@
 {#if profile && stats && stats.count > 0}
 	<Card class="mb-6 max-w-none">
 		<Heading tag="h4" class="mb-4">Il tuo profilo vs la Community</Heading>
-		{@const myIncome = profile.annualIncome + profile.otherIncome}
-		{@const mySavingsRate =
-			myIncome > 0 ? Math.round(((myIncome - profile.annualExpenses) / myIncome) * 100) : 0}
-		{@const myPortfolio = Object.values(profile.portfolio).reduce((s, v) => s + (v || 0), 0)}
-		{@const myWr = profile.simulation?.withdrawalRate || 0.04}
-		{@const myFireNumber = profile.fireExpenses > 0 ? Math.round(profile.fireExpenses / myWr) : 0}
+		{const myIncome = $derived(profile.annualIncome + profile.otherIncome)}
+		{const mySavingsRate = $derived(
+			myIncome > 0 ? Math.round(((myIncome - profile.annualExpenses) / myIncome) * 100) : 0
+		)}
+		{const myPortfolio = $derived(
+			Object.values(profile.portfolio).reduce((s, v) => s + (v || 0), 0)
+		)}
+		{const myWr = $derived(profile.simulation?.withdrawalRate || 0.04)}
+		{const myFireNumber = $derived(
+			profile.fireExpenses > 0 ? Math.round(profile.fireExpenses / myWr) : 0
+		)}
 		<div class="grid grid-cols-2 gap-4 md:grid-cols-4">
 			<div class="text-center">
 				<p class="mb-1 text-xs text-gray-500 dark:text-gray-400">Tasso risparmio</p>
@@ -391,7 +396,7 @@
 			<Heading tag="h5" class="mb-3">Distribuzione tipo FIRE</Heading>
 			<div class="space-y-2">
 				{#each Object.entries(stats.fireTypeDistribution) as [type, count]}
-					{@const pct = Math.round((count / stats.count) * 100)}
+					{const pct = $derived(Math.round((count / stats.count) * 100))}
 					<div class="flex items-center gap-2">
 						<span class="w-24 text-right text-xs">{type}</span>
 						<div class="h-4 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
@@ -408,7 +413,7 @@
 			<Heading tag="h5" class="mb-3">Distribuzione regionale</Heading>
 			<div class="space-y-2">
 				{#each Object.entries(stats.regionDistribution) as [region, count]}
-					{@const pct = Math.round((count / stats.count) * 100)}
+					{const pct = $derived(Math.round((count / stats.count) * 100))}
 					<div class="flex items-center gap-2">
 						<span class="w-24 text-right text-xs">{region}</span>
 						<div class="h-4 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">

@@ -3,9 +3,21 @@
  * Replica la logica di calcolo contributivo con proiezioni dettagliate,
  * analisi riscatto laurea, RITA e gap FIRE.
  */
-import { getTransformationCoefficient } from './assumptions.js';
-import { getPensionRequirements } from './pension-italy';
-import { COMPUTATION_RATES, capitalizeMontante, type ContractType } from './inps-core.js';
+import {
+	getTransformationCoefficient,
+	getTransformationTable,
+	RISCATTO_AGEVOLATO_COSTO_ANNUO,
+	RISCATTO_LAUREA_AGEVOLATO_2026
+} from './assumptions.js';
+import { calculateDeductionSaving, calculateNetPension } from './tax-italy';
+import { findEarliestPension, getPensionRequirements, type PensionAccess } from './pension-italy';
+import {
+	COMPUTATION_RATES,
+	capitalizeMontante,
+	contributionBase,
+	FULL_CONTRIBUTIVE_FROM,
+	type ContractType
+} from './inps-core.js';
 
 export interface INPSSimulatorParams {
 	birthYear: number;
@@ -24,6 +36,8 @@ export interface INPSSimulatorParams {
 	/** Età di fine contribuzione (fine lavoro/FIRE): oltre questa età il montante
 	 *  si rivaluta senza nuovi versamenti. Default: nessuno stop (fino a pensione). #37 */
 	contributionEndAge?: number;
+	/** Inflazione attesa per massimale e assegno sociale futuri (default 2%) */
+	inflationRate?: number;
 }
 
 export interface PensionAtAge {
@@ -43,6 +57,8 @@ export interface RiscattoLaureaROI {
 export interface INPSSimulatorResult {
 	pensionAtAge: PensionAtAge[];
 	earliestRetirementAge: number;
+	/** Canale di accesso ed eventuale blocco per importo insufficiente */
+	access: PensionAccess;
 	oldAgePensionAge: number;
 	optimalRetirementAge: number;
 	projectedMontante: number;
@@ -58,46 +74,6 @@ export interface INPSSimulatorResult {
 // Aliquote di computo e tasso di rivalutazione del montante sono condivisi con
 // pension-italy.ts tramite inps-core.ts (COMPUTATION_RATES,
 // DEFAULT_MONTANTE_REVALUATION): fonte unica, per evitare copie divergenti (C4).
-
-/**
- * Calcola IRPEF + addizionali su reddito da pensione.
- * Scaglioni 2026.
- */
-function calculateNetFromGross(grossAnnual: number): number {
-	if (grossAnnual <= 0) return 0;
-
-	// Scaglioni IRPEF 2026: 23% fino a 28k, 33% 28-50k (taglio L. Bilancio 2026,
-	// 2o scaglione 35%->33%), 43% oltre 50k. Allineato a pension-fund.ts/assumptions.
-	let tax = 0;
-	if (grossAnnual <= 28000) {
-		tax = grossAnnual * 0.23;
-	} else if (grossAnnual <= 50000) {
-		tax = 28000 * 0.23 + (grossAnnual - 28000) * 0.33;
-	} else {
-		tax = 28000 * 0.23 + 22000 * 0.33 + (grossAnnual - 50000) * 0.43;
-	}
-	// Addizionali regionali/comunali ~2%
-	tax += grossAnnual * 0.02;
-
-	return Math.max(0, grossAnnual - tax);
-}
-
-/**
- * Aliquota marginale IRPEF per il reddito dato.
- */
-function getMarginalTaxRate(grossAnnual: number): number {
-	if (grossAnnual <= 28000) return 0.23;
-	if (grossAnnual <= 50000) return 0.33;
-	return 0.43;
-}
-
-/**
- * Calcola il numero di anni di gap nella carriera.
- */
-function calculateGapYears(gaps: { fromYear: number; toYear: number }[] | undefined): number {
-	if (!gaps || gaps.length === 0) return 0;
-	return gaps.reduce((total, gap) => total + Math.max(0, gap.toYear - gap.fromYear), 0);
-}
 
 /**
  * Verifica se un anno cade in un gap di carriera.
@@ -140,6 +116,15 @@ function projectMontante(
 	let contributionYears = params.existingContributionYears;
 	let lastSalary = params.currentGrossSalary;
 
+	// Contributo accreditato: retribuzione effettiva entro il massimale (E4)
+	const creditedContribution = (salary: number, year: number) =>
+		contributionBase(
+			salary * partTimeFactor,
+			year,
+			params.firstEmploymentYear,
+			params.inflationRate
+		) * contributionRate;
+
 	let montante = capitalizeMontante({
 		startYear,
 		retirementYear,
@@ -150,7 +135,7 @@ function projectMontante(
 				// Ricostruzione del passato: stipendio deflazionato con la crescita
 				const yearsFromNow = currentYear - year;
 				const pastSalary = params.currentGrossSalary / Math.pow(1 + growthRate, yearsFromNow);
-				return pastSalary * contributionRate * partTimeFactor;
+				return creditedContribution(pastSalary, year);
 			}
 			// Stop contribuzione alla fine lavoro / FIRE: oltre contributionEndAge il
 			// montante si rivaluta ma non si versano nuovi contributi. (#37)
@@ -159,63 +144,25 @@ function projectMontante(
 			const futureSalary = params.currentGrossSalary * Math.pow(1 + growthRate, year - currentYear);
 			lastSalary = futureSalary;
 			contributionYears++;
-			return futureSalary * contributionRate * partTimeFactor;
+			return creditedContribution(futureSalary, year);
 		}
 	});
 
 	// Aggiungi riscatto laurea
 	if (params.riscattoLaurea && params.riscattoLaurea.years > 0) {
-		// Riscatto laurea aggiunge anni al montante come se fossero contributi
-		const avgContribution = params.currentGrossSalary * contributionRate;
-		const additionalMontante = avgContribution * params.riscattoLaurea.years;
-		montante += additionalMontante;
+		// Il montante cresce dell'onere versato, non del 33% dello stipendio: la
+		// retribuzione accreditata e' quella su cui si paga (art. 2 D.Lgs. 184/1997).
+		montante += params.riscattoLaurea.cost;
 		contributionYears += params.riscattoLaurea.years;
 	}
 
 	return { montante, contributionYears, lastSalary };
 }
 
-/**
- * Calcola l'eta minima di pensionamento.
- */
-function calculateEarliestRetirementAge(params: INPSSimulatorParams): {
-	earliest: number;
-	oldAge: number;
-} {
-	const contributionStartAge = params.firstEmploymentYear - params.birthYear;
-	const gapYears = calculateGapYears(params.careerGaps);
-	const riscattoYears = params.riscattoLaurea?.years || 0;
-
-	// Requisiti con adeguamento alla speranza di vita per l'anno di decorrenza
-	// (approssimato all'anno in cui si compiono i 67).
-	const req = getPensionRequirements(params.birthYear + 67);
-
-	// Canale 1: Pensione di vecchiaia (67 anni + adeguamento, 20 anni contributi)
-	const oldAge = req.oldAge.age;
-	const totalContribYearsAtOldAge = oldAge - contributionStartAge - gapYears + riscattoYears;
-	const oldAgeEligible = totalContribYearsAtOldAge >= req.oldAge.minContributionYears;
-
-	// Canale 2: Pensione anticipata (42a 10m uomini / 41a 10m donne + adeguamento)
-	const requiredMonths =
-		params.gender === 'M'
-			? req.early.menYears * 12 + req.early.menMonths
-			: req.early.womenYears * 12 + req.early.womenMonths;
-	const effectiveContribMonths = (params.existingContributionYears + riscattoYears) * 12;
-	const currentAge = new Date().getFullYear() - params.birthYear;
-	const remainingMonths = Math.max(0, requiredMonths - effectiveContribMonths);
-	const earlyAge = currentAge + remainingMonths / 12;
-
-	// Canale 3: Pensione anticipata contributiva (64 anni, 20 anni contributi, requisito importo)
-	const isFullContributive = params.firstEmploymentYear >= 1996;
-	const contributionYearsAt64 = 64 - contributionStartAge - gapYears + riscattoYears;
-	const earlyContributiveAge = isFullContributive && contributionYearsAt64 >= 20 ? 64 : Infinity;
-
-	const earliest = Math.min(oldAgeEligible ? oldAge : Infinity, earlyAge, earlyContributiveAge);
-
-	return {
-		earliest: earliest === Infinity ? 67 : Math.ceil(earliest),
-		oldAge
-	};
+/** Pensione lorda annua con decorrenza all'eta' data. */
+function grossPensionAt(params: INPSSimulatorParams, age: number): number {
+	const table = getTransformationTable(params.birthYear + age);
+	return projectMontante(params, age).montante * getTransformationCoefficient(age, table);
 }
 
 /**
@@ -224,21 +171,30 @@ function calculateEarliestRetirementAge(params: INPSSimulatorParams): {
 export function simulateINPSPension(params: INPSSimulatorParams): INPSSimulatorResult {
 	const currentYear = new Date().getFullYear();
 	const currentAge = currentYear - params.birthYear;
-	const { earliest, oldAge } = calculateEarliestRetirementAge(params);
+	const oldAge = getPensionRequirements(params.birthYear + 67).oldAge.age;
+	const access = findEarliestPension({
+		birthYear: params.birthYear,
+		gender: params.gender,
+		fullContributive: params.firstEmploymentYear >= FULL_CONTRIBUTIVE_FROM,
+		fromAge: currentAge,
+		contributionYearsAt: (age) => projectMontante(params, age).contributionYears,
+		monthlyPensionAt: (age) => grossPensionAt(params, age) / 13,
+		inflationRate: params.inflationRate
+	});
+	const earliest = access.age;
 
-	// Calcola pensione per ogni eta da 57 a 71
+	// Calcola pensione per ogni eta da 57 a 71 (72 se e' la prima eta' di accesso)
 	const pensionAtAge: PensionAtAge[] = [];
 	let bestAge = earliest;
 	let bestNetMonthly = 0;
 
-	for (let age = 57; age <= 71; age++) {
+	for (let age = 57; age <= Math.max(71, earliest); age++) {
 		if (age < currentAge) continue; // Non puo andare in pensione nel passato
 
-		const { montante, contributionYears, lastSalary } = projectMontante(params, age);
-		const coefficient = getTransformationCoefficient(age);
-		const grossAnnual = montante * coefficient;
+		const { lastSalary } = projectMontante(params, age);
+		const grossAnnual = grossPensionAt(params, age);
 		const grossMonthly = Math.round((grossAnnual / 13) * 100) / 100;
-		const netAnnual = calculateNetFromGross(grossAnnual);
+		const netAnnual = calculateNetPension(grossAnnual);
 		const netMonthly = Math.round((netAnnual / 13) * 100) / 100;
 		const replacementRate = lastSalary > 0 ? grossAnnual / lastSalary : 0;
 
@@ -263,22 +219,33 @@ export function simulateINPSPension(params: INPSSimulatorParams): INPSSimulatorR
 	let riscattoLaureaROI: RiscattoLaureaROI | undefined;
 	if (params.riscattoLaurea && params.riscattoLaurea.years > 0) {
 		const costTotal = params.riscattoLaurea.cost;
-		// Risparmio fiscale: il costo e deducibile dall'IRPEF
-		const marginalRate = getMarginalTaxRate(params.currentGrossSalary);
-		const taxSaving = Math.round(costTotal * marginalRate);
+		// Risparmio fiscale: onere deducibile dall'IRPEF, pagato in 10 anni
+		const installments = RISCATTO_LAUREA_AGEVOLATO_2026.anniRateazione;
+		const taxSaving = Math.round(
+			calculateDeductionSaving(
+				params.currentGrossSalary,
+				costTotal / installments,
+				params.contractType
+			) * installments
+		);
 
 		// Pensione aggiuntiva: confronto con/senza riscatto
 		const paramsWithout = { ...params, riscattoLaurea: undefined };
 		const withRiscatto = projectMontante(params, oldAge);
 		const withoutRiscatto = projectMontante(paramsWithout, oldAge);
-		const coeffAtOldAge = getTransformationCoefficient(oldAge);
-		const additionalAnnual = (withRiscatto.montante - withoutRiscatto.montante) * coeffAtOldAge;
+		const coeffAtOldAge = getTransformationCoefficient(
+			oldAge,
+			getTransformationTable(Math.floor(params.birthYear + oldAge))
+		);
+		const grossWith = withRiscatto.montante * coeffAtOldAge;
+		const grossWithout = withoutRiscatto.montante * coeffAtOldAge;
+		const additionalAnnual = grossWith - grossWithout;
+		const additionalNet = calculateNetPension(grossWith) - calculateNetPension(grossWithout);
 		const additionalPension = Math.round(additionalAnnual / 13);
 
 		// Break-even: quanti anni di pensione per recuperare il costo netto
 		const netCost = costTotal - taxSaving;
-		const breakEvenYears =
-			additionalPension > 0 ? Math.ceil(netCost / (additionalPension * 13)) : 999;
+		const breakEvenYears = additionalNet > 0 ? Math.ceil(netCost / additionalNet) : 999;
 
 		riscattoLaureaROI = {
 			costTotal,
@@ -302,6 +269,7 @@ export function simulateINPSPension(params: INPSSimulatorParams): INPSSimulatorR
 	return {
 		pensionAtAge,
 		earliestRetirementAge: earliest,
+		access,
 		oldAgePensionAge: oldAge,
 		optimalRetirementAge: bestAge,
 		projectedMontante: Math.round(projectionAtEarliest.montante),
@@ -316,12 +284,9 @@ export function simulateINPSPension(params: INPSSimulatorParams): INPSSimulatorR
 }
 
 /**
- * Calcola il costo del riscatto laurea (metodo agevolato Art. 2 D.Lgs. 184/1997).
- * Metodo agevolato: aliquota IVS * reddito minimo * anni da riscattare.
+ * Costo del riscatto laurea agevolato (art. 2 c. 5-quater D.Lgs. 184/1997):
+ * minimale artigiani/commercianti x 33% per ogni anno, qualunque sia il contratto.
  */
-export function calculateRiscattoLaureaCost(years: number, contractType: ContractType): number {
-	// Minimale INPS 2026 (approssimato)
-	const INPS_MINIMUM_INCOME = 18415;
-	const rate = COMPUTATION_RATES[contractType] ?? COMPUTATION_RATES.dipendente;
-	return Math.round(INPS_MINIMUM_INCOME * rate * years);
+export function calculateRiscattoLaureaCost(years: number): number {
+	return Math.round(RISCATTO_AGEVOLATO_COSTO_ANNUO * years);
 }

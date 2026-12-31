@@ -1,4 +1,6 @@
 <script lang="ts">
+	import PensionAccessNote from '$lib/components/pensione/PensionAccessNote.svelte';
+	import { PENSION_CHANNEL_LABELS } from '$lib/engine/pension-italy';
 	import {
 		Card,
 		Heading,
@@ -71,7 +73,7 @@
 	let stopContributionsAtFire = $state(true);
 
 	// Computed
-	let riscattoCost = $derived(calculateRiscattoLaureaCost(riscattoYears, contractType));
+	let riscattoCost = $derived(calculateRiscattoLaureaCost(riscattoYears));
 
 	let simulatorParams = $derived.by((): INPSSimulatorParams => ({
 		birthYear,
@@ -381,12 +383,14 @@
 			{/if}
 			<!-- Gaps -->
 			{#each careerGaps as gap}
-				{@const gapStart =
+				{const gapStart = $derived(
 					timelineTotalYears > 0
 						? ((gap.fromYear - timelineStartYear) / timelineTotalYears) * 100
-						: 0}
-				{@const gapWidth =
-					timelineTotalYears > 0 ? ((gap.toYear - gap.fromYear) / timelineTotalYears) * 100 : 0}
+						: 0
+				)}
+				{const gapWidth = $derived(
+					timelineTotalYears > 0 ? ((gap.toYear - gap.fromYear) / timelineTotalYears) * 100 : 0
+				)}
 				<div
 					class="absolute top-0 h-full bg-red-400 dark:bg-red-600"
 					style="left: {gapStart}%; width: {gapWidth}%"
@@ -422,6 +426,7 @@
 	<!-- Results -->
 	{#if result}
 		<!-- Key metrics -->
+		<div class="mb-4"><PensionAccessNote access={result.access} /></div>
 		<div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 			<Card
 				class="max-w-none border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 dark:border-blue-800 dark:from-blue-950/30 dark:to-indigo-950/30"
@@ -430,7 +435,11 @@
 				<p class="text-2xl font-bold text-blue-700 dark:text-blue-300">
 					{result.earliestRetirementAge} anni
 				</p>
-				<p class="text-xs text-gray-400">Anno {birthYear + result.earliestRetirementAge}</p>
+				<p class="text-xs text-gray-400">
+					Anno {birthYear + result.earliestRetirementAge} · {PENSION_CHANNEL_LABELS[
+						result.access.channel
+					]}
+				</p>
 			</Card>
 
 			<Card

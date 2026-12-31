@@ -221,7 +221,7 @@ Con spese annue di 22.000€ e FIRE number di 550.000€, è al <strong>15%</str
 <h3>Pianificazione di coppia (nucleo a due redditi)</h3>
 <p>Nel tab "Coniuge" del profilo puoi attivare il <strong>partner</strong>: nome, anno di nascita, reddito lordo, tipo contratto (dipendente/autonomo/parasubordinato), pensione INPS attesa, contributo annuo al fondo pensione e il suo <strong>patrimonio investito attuale</strong> (che si somma al patrimonio del nucleo nel calcolo FIRE). Il calcolatore modella il nucleo a <strong>due redditi distinti</strong>: la fiscalita' italiana e' individuale (no joint filing americano), quindi due IRPEF separate, due INPS, eventualmente due fondi pensione. Le spese restano di nucleo (definite in <code>annualExpenses</code>).</p>
 <p>Cosa cambia per il FIRE: il netto del coniuge si somma ai contributi pre-FIRE, e alla pensione del coniuge si somma alle entrate post-FIRE riducendo il prelievo necessario. In molti casi reali questo cambia drasticamente il piano: una coppia con entrambi al lavoro raggiunge il FIRE molto prima di quanto suggerirebbe un calcolo single-user.</p>
-<p>Nel cash flow tabellare trovi la colonna "Netto coniuge" anno per anno. La pensione del partner e' indicizzata all'inflazione e attivata alla sua <code>pensionAge</code> personale (puo' essere diversa dalla tua: gestione separata).</p>
+<p>Nel cash flow tabellare trovi la colonna "Netto coniuge" anno per anno. La pensione del partner e' tassata come reddito da pensione (con la relativa detrazione, senza contributi INPS), indicizzata all'inflazione e attivata alla sua <code>pensionAge</code> personale (puo' essere diversa dalla tua: gestione separata).</p>
 `
 	},
 
@@ -1297,7 +1297,8 @@ Per compensare, dovresti vendere un'azione o un'obbligazione singola con 5.000�
 <p>Il Monte Carlo ora <strong>tassa il capital gain sui rendimenti positivi</strong> con la stessa aliquota della proiezione deterministica (prima applicava solo bollo/IVAFE, lasciando i rendimenti lordi): il "ventaglio" di esiti non è più sistematicamente più ottimista della proiezione. Anche l'esenzione bollo dei BFP è applicata in entrambi i motori.</p>
 
 <h3>Pensione INPS: adeguamento alla speranza di vita 2027-2028</h3>
-<p>Dopo il blocco fino al 2026, i requisiti tornano ad adeguarsi (decreto direttoriale 19/12/2025): <strong>+1 mese dal 2027</strong> e <strong>+3 mesi dal 2028</strong>. La vecchiaia passa da 67 a 67 anni e 1 mese (2027) e 67 e 3 mesi (2028); l'anticipata da 42a10m/41a10m a 43a1m/42a1m. La stima dell'età di pensione tiene conto dell'anno di decorrenza, così il "ponte" FIRE→pensione non è più sottostimato per chi va in pensione dopo il 2026.</p>
+<p>Dopo il blocco fino al 2026, i requisiti tornano ad adeguarsi (decreto direttoriale 19/12/2025): <strong>+1 mese dal 2027</strong> e <strong>+3 mesi dal 2028</strong>. La vecchiaia passa da 67 a 67 anni e 1 mese (2027) e 67 e 3 mesi (2028); l'anticipata da 42a10m/41a10m a 43a1m/42a1m. La stima dell'età di pensione tiene conto dell'anno di decorrenza, così il "ponte" FIRE→pensione non è più sottostimato per chi va in pensione dopo il 2026. L'adeguamento vale anche per la pensione anticipata contributiva: 64 anni e 1 mese nel 2027, 64 e 3 mesi dal 2028 (circolare INPS 28/2026). L'app arrotonda all'anno intero successivo, quindi mostra 65 anni.</p>
+<p><strong>Quota 64 non è inclusa:</strong> la misura sperimentale della Legge di Bilancio 2027 riguarda solo chi ha maturato 64 anni e 39 anni di contributi (38 per le donne) entro il 31/12/2026, con domanda entro il 30/4/2027.</p>
 
 <h3>Stop dei contributi INPS all'età FIRE</h3>
 <p>Chi punta al FIRE smette di lavorare (e di versare all'INPS) <strong>molto prima</strong> della pensione. Il simulatore INPS (in <em>Profilo → Pensione</em>) ha ora un toggle <strong>"Interrompi i contributi INPS all'età FIRE"</strong>: quando attivo, i versamenti si fermano alla fine del lavoro e nel <strong>gap</strong> fino alla pensione il montante <strong>si rivaluta soltanto</strong>, senza nuovi contributi. È <strong>attivo di default</strong> quando l'età FIRE precede quella pensionabile. Disattivandolo torni all'ipotesi (ottimistica) di lavoro continuato fino a 67. La differenza è tutt'altro che trascurabile: per un FIRE anticipato di 10-15 anni può valere <strong>centinaia di euro/mese</strong> di pensione lorda in meno. Il calcolatore mostra il confronto esplicito tra le due ipotesi.</p>
@@ -1306,7 +1307,8 @@ Per compensare, dovresti vendere un'azione o un'obbligazione singola con 5.000�
 <p>Sopra al calcolatore trovi adesso un pannello "Ipotesi attive" che mostra <strong>tutti</strong> i parametri normativi/fiscali che il calcolatore sta applicando in questo momento: scaglioni IRPEF, capital gain, bollo titoli, IVAFE, cedolare secca, INPS, fondo pensione, addizionali. Ogni numero del calcolatore puo' essere ricondotto a una delle aliquote del pannello.</p>
 <p>Puoi scegliere tra preset:</p>
 <ul>
-<li><strong>Normativa 2026 (default)</strong>: la riforma vigente, IRPEF a 3 scaglioni, fondo pensione con deduzione 5.300€</li>
+<li><strong>Normativa 2027 (default)</strong>: IRPEF a 3 scaglioni, fondo pensione con deduzione 5.300€, massimale INPS 2027. L'aliquota del 33% arriva a 55.000€ <strong>solo nel 2027</strong> (L. 242/2026): il calcolatore applica il risparmio, al massimo 500€, a quell'anno e torna a 50.000€ dal 2028</li>
+<li><strong>Normativa 2026</strong>: le regole dell'anno precedente, per confronto</li>
 <li><strong>Pre-riforma 2023</strong>: 4 scaglioni storici (utile per riconciliare CUD vecchi)</li>
 <li><strong>Ipotesi flat 23/33</strong>: scenario speculativo per stress test fiscale</li>
 </ul>
@@ -1438,6 +1440,17 @@ Versato: 3.000€ × 5 = 15.000€<br>
 Dal 2025 in poi, per i successivi 20 anni, Mario può dedurre fino a <strong>5.300€ + 548€ = 5.848€/anno</strong> (il plafond residuo spalmato su 20 anni), con un massimo extra di 2.650€/anno.<br>
 </div>
 
+<h3>Ottimizzatore Contributi: quanto versare</h3>
+<p>Il tab <strong>Ottimizzatore Contributi</strong> della pagina Fondo Pensione calcola il versamento che sfrutta tutta la deduzione disponibile:</p>
+<ul>
+<li>Nel tetto deducibile rientrano i <strong>tuoi versamenti</strong> e il <strong>contributo del datore di lavoro</strong></li>
+<li>Il <strong>TFR conferito non rientra nel tetto</strong> e non è deducibile: fa crescere il montante, ma non riduce l'IRPEF di oggi</li>
+<li>Il risparmio è calcolato sull'imponibile, cioè sulla RAL al netto dei contributi INPS</li>
+</ul>
+<div class="example">
+<strong>Esempio:</strong> con un contributo del datore di 1.000€ e nessuna extradeducibilità, il versamento che satura il tetto è 5.300€ − 1.000€ = <strong>4.300€/anno</strong>, anche se conferisci il TFR.
+</div>
+
 <h3>Riforma 2026: Le 5 Modalità di Erogazione</h3>
 <p>La <strong>Legge di Bilancio 2026</strong> (in vigore dal 1° luglio 2026) ha rivoluzionato le opzioni di erogazione del fondo pensione. Prima esistevano solo rendita vitalizia e capitale (max 50%). Ora le opzioni sono 5:</p>
 
@@ -1486,7 +1499,7 @@ Se muori dopo 10 anni con 120.000€ residui → <strong>eredi ricevono 120.000�
 </div>
 
 <h3>5. Capitale (fino al 50%)</h3>
-<p>La quota richiedibile in un'unica soluzione resta il <strong>50%</strong>. La Legge di Bilancio 2026 l'aveva alzata al 60%, ma l'innalzamento è stato soppresso dall'art. 16-ter della L. 112/2026 (conversione del decreto Lavoro 2026). Il restante 50% va in una delle forme di rendita sopra. Se la rendita annua risultante è inferiore al 50% dell'assegno sociale (~267€/mese nel 2026), puoi richiedere il <strong>100% in capitale</strong>.</p>
+<p>La quota richiedibile in un'unica soluzione resta il <strong>50%</strong>. La Legge di Bilancio 2026 l'aveva alzata al 60%, ma l'innalzamento è stato soppresso dall'art. 16-ter della L. 112/2026 (conversione del decreto Lavoro 2026). Il restante 50% va in una delle forme di rendita sopra. Se la rendita annua risultante è inferiore al 50% dell'assegno sociale (~282€/mese nel 2027), puoi richiedere il <strong>100% in capitale</strong>.</p>
 <ul>
 <li><strong>Tassazione</strong>: 15% → 9%</li>
 <li><strong>Strategia FIRE</strong>: ritira il 50% come capitale per coprire i primi anni di FIRE, e lascia il resto come rendita a durata definita o prelievi liberi</li>
@@ -1597,17 +1610,18 @@ Se muori dopo 10 anni con 120.000€ residui → <strong>eredi ricevono 120.000�
 <li>Al momento della pensione, il montante viene convertito in rendita annua usando i <strong>coefficienti di trasformazione</strong></li>
 </ol>
 
-<h3>I Coefficienti di Trasformazione (2025-2026, DM 20/11/2024)</h3>
+<h3>I Coefficienti di Trasformazione (2027-2028, decreto del 16/10/2026)</h3>
 <p>Questi coefficienti determinano quanto ricevi per ogni euro di montante accumulato:</p>
 <ul>
-<li><strong>57 anni</strong>: 4,204% → Per 100.000€ di montante: 4.204€/anno di pensione</li>
-<li><strong>60 anni</strong>: 4,536%</li>
-<li><strong>62 anni</strong>: 4,795%</li>
-<li><strong>65 anni</strong>: 5,250%</li>
-<li><strong>67 anni</strong>: 5,608% → Per 100.000€ di montante: 5.608€/anno</li>
-<li><strong>70 anni</strong>: 6,258%</li>
-<li><strong>71 anni</strong>: 6,510%</li>
+<li><strong>57 anni</strong>: 4,153% → Per 100.000€ di montante: 4.153€/anno di pensione</li>
+<li><strong>60 anni</strong>: 4,475%</li>
+<li><strong>62 anni</strong>: 4,725%</li>
+<li><strong>65 anni</strong>: 5,166%</li>
+<li><strong>67 anni</strong>: 5,514% → Per 100.000€ di montante: 5.514€/anno</li>
+<li><strong>70 anni</strong>: 6,139%</li>
+<li><strong>71 anni</strong>: 6,382%</li>
 </ul>
+<p>Valgono per le pensioni con decorrenza dal 1° gennaio 2027 e sono più bassi del biennio precedente (a 67 anni era 5,608%, −1,7%). L'app sceglie la tabella in base all'anno di decorrenza; oltre il 2028 usa questa, perché le revisioni future non sono note.</p>
 
 <p>Più aspetti, più alto è il coefficiente (ma meno anni di pensione ricevi).</p>
 
@@ -1616,17 +1630,17 @@ Se muori dopo 10 anni con 120.000€ residui → <strong>eredi ricevono 120.000�
 RAL media carriera (35 anni di contributi): 32.000€<br>
 Contributi annui: 32.000€ × 33% = 10.560€<br>
 Montante dopo 35 anni (con rivalutazione media 2% annuo): circa <strong>520.000€</strong><br>
-Pensione lorda a 67 anni: 520.000€ × 5,608% = <strong>29.160€/anno</strong> (~2.240€/mese lordi su 13 mensilità)<br>
+Pensione lorda a 67 anni: 520.000€ × 5,514% = <strong>28.670€/anno</strong> (~2.205€/mese lordi su 13 mensilità)<br>
 Pensione netta (dopo IRPEF): circa <strong>1.700-1.800€/mese</strong><br><br>
-Per una RAL più alta (45.000€ media), la pensione netta sale a circa <strong>2.300-2.500€/mese</strong>.
+Per una RAL più alta (45.000€ media), la pensione netta sale a circa <strong>2.250-2.300€/mese</strong>.
 </div>
 
 <h3>Requisiti per la Pensione</h3>
 <p>I requisiti attuali (soggetti a revisione):</p>
 <ul>
-<li><strong>Pensione di vecchiaia</strong>: 67 anni di età + 20 anni di contributi</li>
-<li><strong>Pensione anticipata</strong>: 42 anni e 10 mesi di contributi (uomini) / 41 anni e 10 mesi (donne), indipendentemente dall'età</li>
-<li><strong>Opzione contributiva anticipata</strong>: 64 anni con 20 anni di contributi, se la pensione è almeno 3 volte l'assegno sociale (circa 1.600€/mese)</li>
+<li><strong>Pensione di vecchiaia</strong>: 67 anni e 1 mese di età nel 2027 (67 e 3 mesi dal 2028) + 20 anni di contributi</li>
+<li><strong>Pensione anticipata</strong>: 42 anni e 11 mesi di contributi (uomini) / 41 anni e 11 mesi (donne) nel 2027, 43 e 1 mese / 42 e 1 mese dal 2028, indipendentemente dall'età</li>
+<li><strong>Opzione contributiva anticipata</strong>: 64 anni e 1 mese con 20 anni e 1 mese di contributi nel 2027 (64 e 3 mesi con 20 e 3 mesi dal 2028), se la pensione è almeno 3 volte l'assegno sociale (circa 1.690€/mese nel 2027)</li>
 </ul>
 
 <h3>L'Impatto della Pensione INPS sul Piano FIRE</h3>
@@ -1665,6 +1679,29 @@ La pensione INPS "vale" circa 120.000-150.000€ di patrimonio in meno da accumu
 <div class="warning">
 <strong>Attenzione:</strong> I coefficienti di trasformazione vengono rivisti periodicamente e tendono a scendere (per adeguarsi all'aumento dell'aspettativa di vita). Non contare sulla pensione INPS attuale: potrebbe essere il 10-15% inferiore quando la raggiungerai tra 20-30 anni. Pianifica con un margine conservativo.
 </div>
+
+<h3>Quando si può davvero andare in pensione</h3>
+<p>Per ogni età l'app verifica <strong>tutti</strong> i requisiti: età, anni di contributi maturati e importo minimo. Se hai iniziato a versare dal 1996 in poi (contributivo puro):</p>
+<ul>
+<li><strong>Anticipata a 64 anni</strong> (più l'adeguamento): 20 anni di contributi e pensione di almeno <strong>3 volte l'assegno sociale</strong>, 3,2 volte dal 2030</li>
+<li><strong>Vecchiaia a 67 anni</strong> (più l'adeguamento): 20 anni di contributi e pensione di almeno <strong>1 volta l'assegno sociale</strong></li>
+<li><strong>Vecchiaia contributiva a 71 anni</strong> (più l'adeguamento): bastano 5 anni di contributi, senza importo minimo</li>
+</ul>
+<div class="warning">
+<strong>Attenzione se punti al FIRE:</strong> quando smetti di lavorare gli anni di contributi si fermano. Con meno di 20 anni versati la pensione slitta a 71 anni e oltre; con 20 anni ma un importo basso, i 64 anni non sono raggiungibili. In questi casi compare un avviso giallo con l'importo stimato e la soglia. Il ponte che il portafoglio deve coprire si allunga: tienine conto nell'età di pensione del profilo.
+</div>
+<p>Le soglie future sono proiettate con l'inflazione. Non sono considerate la soglia ridotta per le madri, le finestre di tre mesi e il tetto all'importo prima dei 67 anni.</p>
+<p><strong>Redditi alti:</strong> per chi si è iscritto dal 1996 i contributi si versano solo fino al <strong>massimale</strong> (126.209€ nel 2027, indicizzato all'inflazione). Lo stipendio oltre quella cifra non aumenta la pensione.</p>
+
+<h3>Riscatto della laurea</h3>
+<p>Il tab <strong>Riscatto Laurea</strong> della pagina Fondo Pensione confronta le due forme di riscatto:</p>
+<ul>
+<li><strong>Agevolato</strong>: costo fisso di <strong>6.206,64€ per anno di studi</strong> (domande 2026), uguale per tutti. Vale per i periodi nel sistema contributivo</li>
+<li><strong>Ordinario</strong>: 33% della retribuzione degli ultimi 12 mesi per ogni anno riscattato</li>
+<li><strong>Fisco</strong>: il costo è <strong>deducibile</strong> dal reddito, quindi recuperi il 23%, 33% o 43% secondo il tuo scaglione (la detrazione del 50% riguardava la "pace contributiva", non la laurea)</li>
+<li><strong>Beneficio</strong>: il montante cresce di quanto versi. L'agevolato costa meno, ma aumenta meno la pensione: il suo punto di forza sono gli <strong>anni di contributi</strong>, che possono anticipare l'uscita</li>
+</ul>
+<p>La <strong>pensione netta</strong> mostrata dall'app considera scaglioni IRPEF, addizionali e <strong>detrazione per redditi da pensione</strong> (fino a 1.955€, decrescente fino a zero a 50.000€), ipotizzando che la pensione sia l'unico reddito.</p>
 
 <h3>La pagina dedicata /pensione</h3>
 <p>Oltre al simulatore inline nel profilo, c'e' una sezione dedicata <strong>Pensione INPS</strong> (voce navbar) che visualizza in tre blocchi:</p>

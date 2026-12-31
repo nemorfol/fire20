@@ -74,10 +74,14 @@
 		</div>
 		<div class="h-3 w-full rounded-full bg-gray-200 dark:bg-gray-700">
 			<div
-				class="h-3 rounded-full transition-all"
-				class:bg-green-500={coveragePercent >= 80}
-				class:bg-yellow-500={coveragePercent >= 40 && coveragePercent < 80}
-				class:bg-red-500={coveragePercent < 40}
+				class={[
+					'h-3 rounded-full transition-all',
+					{
+						'bg-green-500': coveragePercent >= 80,
+						'bg-yellow-500': coveragePercent >= 40 && coveragePercent < 80,
+						'bg-red-500': coveragePercent < 40
+					}
+				]}
 				style="width: {coveragePercent}%"
 			></div>
 		</div>
