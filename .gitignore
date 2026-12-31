@@ -29,3 +29,6 @@ vite.config.ts.timestamp-*
 FORUM*
 # ...ma la sitemap e' un asset pubblico del sito: va versionata
 !static/sitemap.xml
+
+# Impostazioni locali di Claude Code (percorsi e permessi del singolo PC)
+.claude/settings.local.json
